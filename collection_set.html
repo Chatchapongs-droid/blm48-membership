@@ -19,6 +19,8 @@
     <script src="assets/js/supabase-client.js"></script>
     <script src="assets/js/common.js"></script>
     <script src="assets/js/item-3d-viewer.js"></script>
+    <script src="assets/blm-card-3d/blm-card-3d.js"></script>
+    <script src="assets/js/card-3d-overlay.js"></script>
     <style>
         :root { --ink: #222; --muted: #666; --line: #efefef; --gold: #e0b953; --group-color: #ffde5b; }
         * { box-sizing: border-box; }
@@ -337,7 +339,11 @@
     // 🔍 แตะการ์ดที่มีแล้ว = หมุนดู 3D (ตัวดูเดียวกับหน้า Inventory)
     function openCard(no) {
         const c = set.cards.find(x => x.no === no);
-        if (!c || !c.owned || !window.blm48Open3DViewer) return;
+        if (!c || !c.owned) return;
+        // การ์ดที่มีการ์ด 3D แบบเลเยอร์ (เช่น SSR Emmy Find Your Lucky Leaf) เปิดแบบเดียวกับหน้า Inventory
+        const card3d = window.blm48Card3DSrcFor && blm48Card3DSrcFor({ name: c.name, img: c.img });
+        if (card3d) { blm48OpenCard3D({ name: c.name, isSSR: !!c.ssr || /ssr/i.test(c.name || '') }, card3d); return; }
+        if (!window.blm48Open3DViewer) return;
         blm48Open3DViewer({ image: c.img, label: c.name, isSSR: !!c.ssr, collection: set.name, collectionId: c.collectionId,
             back: c.backImg || '', studio: true });
     }
