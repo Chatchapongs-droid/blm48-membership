@@ -165,13 +165,13 @@
       if (closed) return;
       const target = taken.find(s => s.label === w.seat) || { label: w.seat, owner: { name: w.name || w.username } };
       show(target);
-      nameEl.textContent = w.name || w.username || (target.owner && target.owner.name) || '';
+      nameEl.textContent = 'ผู้โชคดี';               // winner's name is not shown on the stage either
       if (hit) { hit.classList.remove('is-hit'); hit.classList.add('is-winner'); }
       readout.classList.add('is-win');
       burst();
       shown++;
       list.insertAdjacentHTML('beforeend', `<div class="ls-win-row"><span class="n">${shown}</span>
-        <span class="who">${esc(w.name || w.username || '-')}</span><span class="seat">ที่นั่ง ${esc(w.seat || '-')}</span></div>`);
+        <span class="who">ผู้โชคดีคนที่ ${shown}</span><span class="seat">ที่นั่ง ${esc(w.seat || '-')}</span></div>`);
     }
 
     function burst() {
