@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <script src="assets/js/back-nav.js"></script>
+    <title>BLM48 Membership | Edit App Theme</title>
+    <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s32">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s180">
+    <meta name="apple-mobile-web-app-title" content="BLM48">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/glassmorphism.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/common.js"></script>
+    <!-- ใช้รายชื่อภาพวาดไอคอน + แบบสำเร็จรูปจาก festivals.js (หน้านี้ไม่มีแถบเมนูล่าง ธีมเลยไม่ถูกใส่ให้หน้านี้) -->
+    <script src="assets/js/festivals.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Quicksand', 'Google Sans', sans-serif; margin: 0; min-height: 100vh; color: #444; background: #fff; }
+        .top-navigation-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+        .page-wrapper { max-width: 760px; margin: 0 auto; padding: 14px 12px 120px; }
+        #access-denied { display: none; text-align: center; padding: 80px 20px; color: #767676; }
+        #page-content { display: none; }
+        .loading-state { text-align: center; color: #767676; font-size: 13px; padding: 40px 20px; }
+
+        .sec-title { font-weight: 700; font-size: 15px; color: #333; margin: 22px 0 4px; display: flex; align-items: center; gap: 8px; }
+        .sec-note { font-size: 12px; color: #6b6b6b; line-height: 1.6; margin-bottom: 6px; }
+        .field { padding: 10px 0; border-bottom: 1px solid #f3f3f3; }
+        .field label, .field .lbl { display: block; font-size: 12.5px; font-weight: 700; color: #555; margin-bottom: 6px; }
+        .field .hint { font-size: 11.5px; color: #6b6b6b; margin-top: 4px; line-height: 1.5; }
+        .inp { width: 100%; padding: 10px 12px; border: 1px solid #e6e6e6; border-radius: 10px; font-family: inherit; font-size: 14px; color: #333; background: #fff; }
+        .inp:focus { outline: none; border-color: #ffc107; }
+        .inp[readonly] { background: #f7f7f7; color: #6b6b6b; }
+
+        .color-row { display: flex; align-items: center; gap: 10px; }
+        .color-row input[type=color] { width: 44px; height: 38px; padding: 2px; border: 1px solid #e6e6e6; border-radius: 10px; background: #fff; flex-shrink: 0; cursor: pointer; }
+        .color-row .inp { flex: 1; font-family: ui-monospace, monospace; text-transform: uppercase; }
+        .color-row .clear { border: none; background: none; color: #6b6b6b; font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px; font-family: inherit; }
+
+        .seg { display: inline-flex; background: #f4f4f4; border-radius: 20px; padding: 3px; flex-wrap: wrap; }
+        .seg button { border: none; background: transparent; border-radius: 20px; padding: 7px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #5f5f5f; cursor: pointer; }
+        .seg button.active { background: #ffc107; color: #222; }
+
+        .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .switch-row .lbl { margin: 0; }
+        .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch span { position: absolute; inset: 0; background: #ddd; border-radius: 26px; transition: .2s; cursor: pointer; }
+        .switch span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+        .switch input:checked + span { background: #ffc107; }
+        .switch input:checked + span::before { transform: translateX(20px); }
+
+        .img-slot { display: flex; gap: 12px; align-items: center; }
+        .img-thumb { width: 96px; height: 64px; border-radius: 10px; background: #f6f6f6 center / cover no-repeat; border: 1px solid #eee; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #ccc; font-size: 20px; }
+        .btn { border: none; border-radius: 20px; padding: 8px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .btn-up { background: #ffc107; color: #222; }
+        .btn-ghost { background: #fff; color: #555; border: 1px solid #e6e6e6; }
+        .btn-del { background: #fff; color: #c03535; border: 1px solid #f3c6c6; }
+        .btn-del.confirm { background: #d64545; color: #fff; border-color: #d64545; }
+        .btn:disabled { opacity: .5; cursor: default; }
+
+        .decor-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+        .decor-slot { text-align: center; }
+        .decor-slot .ds-icon { width: 100%; aspect-ratio: 1; border-radius: 12px; border: 1px solid #eee; display: flex; align-items: center; justify-content: center; background: #fafafa; color: #b5b5b5; font-size: 18px; }
+        .decor-slot .ds-icon svg { width: 62%; height: 62%; }
+        .decor-slot select { width: 100%; margin-top: 5px; padding: 5px 2px; border: 1px solid #e6e6e6; border-radius: 8px; font-family: inherit; font-size: 11px; background: #fff; }
+        .decor-slot .ds-lbl { font-size: 10.5px; color: #6b6b6b; margin-top: 3px; }
+
+        /* ตัวอย่างหน้า Home แบบย่อ */
+        .mock-wrap { display: flex; justify-content: center; margin: 8px 0 4px; }
+        .mock { position: relative; width: 230px; height: 420px; border-radius: 26px; overflow: hidden; border: 6px solid #222; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+        .mock-head { position: absolute; left: 0; right: 0; top: 0; height: 150px; border-radius: 0 0 50% 50% / 0 0 22px 22px; background-size: 100% auto; background-position: center top; background-repeat: no-repeat; }
+        .mock-band { position: absolute; left: 0; right: 0; top: 140px; height: 26px; z-index: -0; }
+        .mock-nav { position: absolute; left: 0; right: 0; top: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 13px; font-weight: 700; z-index: 2; }
+        .mock-nav i { font-size: 12px; margin-left: 8px; }
+        .mock-champ { position: absolute; left: 14px; right: 14px; top: 46px; height: 92px; border-radius: 14px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); z-index: 2; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #555; font-weight: 700; }
+        .mock-body { position: absolute; left: 0; right: 0; top: 170px; bottom: 54px; padding: 8px 12px; overflow: hidden; }
+        .mock-bar { position: relative; height: 26px; border-radius: 8px; background: rgba(255,244,201,.85); margin-bottom: 7px; overflow: hidden; }
+        .mock-bar.npt { background: rgba(203,237,254,.85); }
+        .mock-decor { position: absolute; inset: 170px 0 54px 0; pointer-events: none; }
+        .mock-decor span { position: absolute; width: 18px; height: 18px; opacity: .55; }
+        .mock-decor span svg { width: 100%; height: 100%; display: block; }
+        .mock-tab { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; display: flex; align-items: flex-end; justify-content: space-around; padding-bottom: 12px; background-size: cover; background-position: center top; }
+        .mock-tab i { font-size: 16px; }
+        .mock-note { text-align: center; font-size: 11.5px; color: #6b6b6b; margin-bottom: 6px; }
+
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+        .actions .btn { padding: 11px 18px; font-size: 13.5px; }
+        .save-btn { flex: 1; min-width: 160px; }
+        .msg { font-size: 12.5px; margin-top: 10px; color: #c03535; }
+        .toast-msg { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; z-index: 300; display: none; max-width: 90vw; }
+        .preset-note { background: #fffaf0; border: 1px solid #ffe6ae; padding: 10px 12px; font-size: 12.5px; color: #6b5a3a; line-height: 1.7; margin-top: 8px; }
+    </style>
+    <link rel="stylesheet" href="assets/css/admin-theme.css">
+</head>
+<body>
+
+<div class="top-navigation-bar">
+    <button type="button" class="back-circle-btn" onclick="blm48Back('admin_app_themes')" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="top-bar-title" id="page-title">App Theme</div>
+</div>
+
+<div class="page-wrapper">
+    <div id="access-denied"><i class="fa-solid fa-lock"></i><br>หน้านี้สำหรับ Role Admin เท่านั้นค่ะ</div>
+    <div id="page-content"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+</div>
+<input type="file" id="file-input" accept="image/*" style="display:none">
+<div class="toast-msg" id="toast"></div>
+
+<script>
+  let user = null;
+  let isNew = true;
+  let theme = null;      // ค่าในฟอร์ม
+  let pendingImage = ''; // ช่องรูปที่กำลังอัปโหลด
+  let saving = false;
+
+  const DEFAULT_CONFIG = {
+    primary: '#e8749f', accent: '#a48ad6', barColor: '#e98aae',
+    headerImage: '', headerColor: '', curveBand: '', navText: 'dark',
+    tabbarImage: '', tabbarColor: '', tabIcon: '', tabActive: '', tabBarEverywhere: true,
+    sparkles: false, sparkleColor: '#ffffff', floatingCandles: false,
+    decor: { crown: '', heart: '', star: '', music: '', wand: '' }
+  };
+  const DECOR_SLOTS = [['crown', 'fa-crown'], ['heart', 'fa-heart'], ['star', 'fa-star'], ['music', 'fa-music'], ['wand', 'fa-wand-magic-sparkles']];
+  const PRESETS = (window.BLM48Festival && BLM48Festival.presets()) || [];
+  const DECOR_NAMES = (window.BLM48Festival && BLM48Festival.decorNames()) || [];
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(String(v || ''));
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 2600);
+  }
+  function todayStr(offsetDays) {
+    const n = new Date(Date.now() + (offsetDays || 0) * 86400000);
+    return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  }
+  function slugify(s) {
+    const x = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+    return /^[a-z]/.test(x) ? x : (x ? 't-' + x : '').slice(0, 30);
+  }
+
+  // ---------- ช่องกรอก ----------
+  function colorField(key, label, hint, allowEmpty) {
+    const v = theme.config[key] || '';
+    return `
+      <div class="field">
+        <label>${label}</label>
+        <div class="color-row">
+          <input type="color" value="${isHex(v) ? v : '#ffffff'}" oninput="setColor('${key}', this.value)">
+          <input class="inp" id="hex-${key}" value="${escapeAttr(v)}" placeholder="${allowEmpty ? 'auto' : '#RRGGBB'}" maxlength="7" onchange="setColor('${key}', this.value)">
+          ${allowEmpty ? `<button type="button" class="clear" onclick="setColor('${key}', '')">Auto</button>` : ''}
+        </div>
+        ${hint ? `<div class="hint">${hint}</div>` : ''}
+      </div>`;
+  }
+  function imageField(key, label, hint) {
+    const v = theme.config[key] || '';
+    return `
+      <div class="field">
+        <label>${label}</label>
+        <div class="img-slot">
+          <div class="img-thumb" style="${v ? `background-image:url('${escapeAttr(v)}')` : ''}">${v ? '' : '<i class="fa-regular fa-image"></i>'}</div>
+          <div>
+            <button type="button" class="btn btn-up" data-img="${key}" onclick="pickImage('${key}')"><i class="fa-solid fa-upload"></i> ${v ? 'Change' : 'Upload'}</button>
+            ${v ? `<button type="button" class="btn btn-ghost" onclick="setCfg('${key}', '')">Remove</button>` : ''}
+          </div>
+        </div>
+        ${hint ? `<div class="hint">${hint}</div>` : ''}
+      </div>`;
+  }
+  function switchField(key, label, hint) {
+    return `
+      <div class="field">
+        <div class="switch-row"><span class="lbl">${label}</span>
+          <label class="switch"><input type="checkbox" ${theme.config[key] ? 'checked' : ''} onchange="setCfg('${key}', this.checked)"><span></span></label>
+        </div>
+        ${hint ? `<div class="hint">${hint}</div>` : ''}
+      </div>`;
+  }
+
+  function decorSvg(name) { return name && window.BLM48Festival ? BLM48Festival.decorSvg(name) : ''; }
+  function decorField() {
+    const opts = sel => `<option value="">Normal icon</option>` + DECOR_NAMES.map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>${n}</option>`).join('');
+    return `
+      <div class="field">
+        <label>Ranking background icons</label>
+        <div class="decor-grid">
+          ${DECOR_SLOTS.map(([k, fa]) => {
+            const v = theme.config.decor[k] || '';
+            return `<div class="decor-slot">
+              <div class="ds-icon">${v ? decorSvg(v) : `<i class="fa-solid ${fa}"></i>`}</div>
+              <select onchange="setDecor('${k}', this.value)">${opts(v)}</select>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="hint">ไอคอนจางๆ หลังแถบอันดับเมมเบอร์หน้า Home (5 แบบ สลับกัน) — Normal icon = ไอคอนเดิมของแอป ใช้สีหลัก/สีรอง</div>
+      </div>`;
+  }
+
+  // ---------- ตัวอย่างหน้า Home ----------
+  function mix(a, b, t) {
+    const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+    return '#' + [16, 8, 0].map(s => {
+      const va = (x >> s) & 255, vb = (y >> s) & 255;
+      return ('0' + Math.round(va + (vb - va) * t).toString(16)).slice(-2);
+    }).join('');
+  }
+  function mockHtml() {
+    const c = theme.config;
+    const P = isHex(c.primary) ? c.primary : '#e8749f';
+    const A = isHex(c.accent) ? c.accent : '#a48ad6';
+    const B = isHex(c.barColor) ? c.barColor : P;
+    const headColor = isHex(c.headerColor) ? c.headerColor : (c.headerImage ? B : mix(A, '#ffffff', 0.85));
+    const band = isHex(c.curveBand) ? c.curveBand : mix(P, '#ffffff', 0.93);
+    const navColor = c.navText === 'light' ? '#ffffff' : '#252525';
+    const tabColor = isHex(c.tabbarColor) ? c.tabbarColor : B;
+    const tabIcon = isHex(c.tabIcon) ? c.tabIcon : mix(tabColor, '#ffffff', 0.65);
+    const tabActive = isHex(c.tabActive) ? c.tabActive : '#ffffff';
+    const tabBg = c.tabbarImage ? `background-color:${tabColor};background-image:url('${escapeAttr(c.tabbarImage)}')` : `background:${tabColor};border-top:2px solid ${P}`;
+    const spots = [[8, 6], [70, 18], [30, 40], [84, 58], [12, 74], [52, 88], [90, 30], [40, 14]];
+    const decor = spots.map(([l, t], i) => {
+      const [k, fa] = DECOR_SLOTS[i % 5];
+      const v = c.decor[k];
+      return `<span style="left:${l}%;top:${t}%;color:${i % 2 ? A : P}">${v ? decorSvg(v) : `<i class="fa-solid ${fa}" style="font-size:14px"></i>`}</span>`;
+    }).join('');
+    const sparkles = c.sparkles ? spots.slice(0, 5).map(([l, t]) => `<span style="left:${(l + 13) % 95}%;top:${(t * 0.6) % 60}%;width:5px;height:5px;border-radius:50%;opacity:.95;background:${isHex(c.sparkleColor) ? c.sparkleColor : '#fff'};box-shadow:0 0 6px 2px ${isHex(c.sparkleColor) ? c.sparkleColor : '#fff'}"></span>`).join('') : '';
+    return `
+      <div class="mock">
+        <div class="mock-band" style="background:${band}"></div>
+        <div class="mock-head" style="background-color:${headColor};${c.headerImage ? `background-image:url('${escapeAttr(c.headerImage)}')` : ''}"></div>
+        <div class="mock-decor" style="inset:0">${sparkles}</div>
+        <div class="mock-nav" style="color:${navColor};${c.navText === 'light' ? 'text-shadow:0 1px 4px rgba(0,0,0,.45)' : ''}"><span>Discover</span><span><i class="fa-regular fa-bell"></i><i class="fa-solid fa-magnifying-glass"></i></span></div>
+        <div class="mock-champ">Champ banner</div>
+        <div class="mock-body">${[0, 1, 2, 3, 4, 5].map(i => `<div class="mock-bar ${i % 3 === 2 ? 'npt' : ''}"></div>`).join('')}</div>
+        <div class="mock-decor">${decor}</div>
+        <div class="mock-tab" style="${tabBg}">
+          <i class="fa-solid fa-house" style="color:${tabActive};filter:drop-shadow(0 1px 4px ${tabActive})"></i>
+          <i class="fa-solid fa-crown" style="color:${tabIcon}"></i>
+          <i class="fa-solid fa-store" style="color:${tabIcon}"></i>
+          <i class="fa-regular fa-bell" style="color:${tabIcon}"></i>
+          <i class="fa-regular fa-user" style="color:${tabIcon}"></i>
+        </div>
+      </div>`;
+  }
+  function refreshMock() {
+    const box = document.getElementById('mock-box');
+    if (box) box.innerHTML = mockHtml();
+  }
+
+  // ---------- หน้า ----------
+  function render() {
+    const t = theme;
+    const custom = !t.preset;
+    document.getElementById('page-title').textContent = isNew ? 'New App Theme' : t.name || 'App Theme';
+    document.getElementById('page-content').innerHTML = `
+      <div class="sec-title"><i class="fa-solid fa-calendar-days"></i> Basic</div>
+      <div class="field">
+        <label for="f-name">Theme name</label>
+        <input class="inp" id="f-name" value="${escapeAttr(t.name)}" placeholder="e.g. Valentine 2027" oninput="onName(this.value)">
+      </div>
+      <div class="field">
+        <label for="f-id">Theme ID</label>
+        <input class="inp" id="f-id" value="${escapeAttr(t.id)}" ${isNew ? '' : 'readonly'} maxlength="30" placeholder="valentine-2027" oninput="theme.id = this.value.toLowerCase(); theme.idTouched = true">
+        <div class="hint">${isNew ? 'a-z, 0-9 และ - เท่านั้น (ใช้ในลิงก์ดูตัวอย่าง) — ตั้งแล้วแก้ไม่ได้' : 'ตั้งแล้วแก้ไม่ได้'}</div>
+      </div>
+      <div class="field">
+        <label for="f-start">Start date</label>
+        <input class="inp" type="date" id="f-start" value="${escapeAttr(t.start)}" onchange="theme.start = this.value">
+      </div>
+      <div class="field">
+        <label for="f-end">End date</label>
+        <input class="inp" type="date" id="f-end" value="${escapeAttr(t.end)}" onchange="theme.end = this.value">
+        <div class="hint">เปิด 00:00 ของวันเริ่ม ถึง 23:59 ของวันจบ (เวลาเครื่องผู้ใช้)</div>
+      </div>
+      <div class="field">
+        <label for="f-pri">Priority</label>
+        <input class="inp" type="number" id="f-pri" value="${Number(t.priority) || 0}" onchange="theme.priority = parseInt(this.value, 10) || 0">
+        <div class="hint">ถ้าช่วงวันทับกับธีมอื่น ตัวเลขมากกว่าชนะ (เช่น ธีมเทศกาลสั้นๆ ใส่ 10 ให้ชนะธีมหลักที่เป็น 0)</div>
+      </div>
+      <div class="field">
+        <div class="switch-row"><span class="lbl">Enabled</span>
+          <label class="switch"><input type="checkbox" ${t.enabled ? 'checked' : ''} onchange="theme.enabled = this.checked"><span></span></label>
+        </div>
+        <div class="hint">ปิดไว้ = ไม่ขึ้นให้ผู้ใช้ แต่ยังกด Preview ดูได้</div>
+      </div>
+
+      <div class="sec-title"><i class="fa-solid fa-palette"></i> Look</div>
+      <div class="field">
+        <div class="seg">
+          <button type="button" class="${custom ? 'active' : ''}" onclick="setPreset('')">Custom</button>
+          ${PRESETS.map(p => `<button type="button" class="${t.preset === p.id ? 'active' : ''}" onclick="setPreset('${p.id}')">${escapeHtml(p.name.replace('BLM48 10th Single ', ''))}</button>`).join('')}
+        </div>
+        <div class="hint">Custom = ตั้งรูปและสีเองด้านล่าง · แบบสำเร็จรูป = หน้าตาที่ทำไว้แล้วในแอป (ใช้ซ้ำปีหน้าได้ แค่ตั้งวันใหม่)</div>
+      </div>
+      ${custom ? customSections() : `<div class="preset-note"><i class="fa-solid fa-circle-info"></i> ใช้หน้าตาสำเร็จรูป "${escapeHtml((PRESETS.find(p => p.id === t.preset) || {}).name || t.preset)}" ทั้งชุด (รูปหัว Home, สี, แถบเมนูล่าง, ไอคอน, เอฟเฟกต์) — อยากได้แบบใหม่ เลือก Custom</div>`}
+
+      <div class="actions">
+        <button type="button" class="btn btn-up save-btn" id="save-btn" onclick="save()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+        ${isNew ? '' : `<button type="button" class="btn btn-ghost" onclick="previewHome()"><i class="fa-solid fa-eye"></i> Preview on Home</button>`}
+        ${isNew ? '' : `<button type="button" class="btn btn-del" id="del-btn" onclick="del()"><i class="fa-solid fa-trash"></i> Delete</button>`}
+      </div>
+      <div class="msg" id="msg"></div>`;
+    refreshMock();
+  }
+
+  function customSections() {
+    return `
+      <div class="mock-note">Preview (ย่อ) — ดูของจริงได้ด้วยปุ่ม Preview on Home หลังบันทึก</div>
+      <div class="mock-wrap" id="mock-box"></div>
+
+      <div class="sec-title"><i class="fa-solid fa-droplet"></i> Colours</div>
+      ${colorField('primary', 'Main colour', 'ปุ่ม แท็บที่เลือก ขอบแถบ ไอคอนตกแต่ง')}
+      ${colorField('accent', 'Second colour', 'ไอคอนตกแต่งสลับ ป้าย/แท็ก พื้นหัว Home (ถ้าไม่มีรูป)')}
+      ${colorField('barColor', 'Status bar colour', 'สีแถบสถานะมือถือ/แอป และสีพื้นแถบเมนูล่างถ้าไม่ได้ตั้ง')}
+
+      <div class="sec-title"><i class="fa-solid fa-image"></i> Home header</div>
+      ${imageField('headerImage', 'Header photo', 'รูปโค้งด้านบนหน้า Home (หลังป้าย Champ) — แนะนำรูปแนวตั้งกว้าง 1200px+ ส่วนบนของรูปคือส่วนที่เห็น')}
+      ${colorField('headerColor', 'Header colour', 'สีพื้นหัว (ใต้รูป / ใช้แทนรูปถ้าไม่มีรูป)', true)}
+      ${colorField('curveBand', 'Band under header', 'แถบสีบางๆ ใต้โค้งหัว', true)}
+      <div class="field">
+        <label>Text on header</label>
+        <div class="seg">
+          <button type="button" class="${theme.config.navText !== 'light' ? 'active' : ''}" onclick="setCfg('navText', 'dark')">Dark text</button>
+          <button type="button" class="${theme.config.navText === 'light' ? 'active' : ''}" onclick="setCfg('navText', 'light')">White text</button>
+        </div>
+        <div class="hint">คำว่า Discover + ไอคอนด้านบน — หัวโทนมืดเลือก White text</div>
+      </div>
+
+      <div class="sec-title"><i class="fa-solid fa-table-cells-large"></i> Bottom menu bar</div>
+      ${imageField('tabbarImage', 'Menu bar picture', 'ไม่บังคับ — รูปพื้นแถบเมนูล่าง (แนวนอน เช่น 1200x200) ไม่มีรูป = แถบสีล้วน')}
+      ${colorField('tabbarColor', 'Menu bar colour', '', true)}
+      ${colorField('tabIcon', 'Icon colour', '', true)}
+      ${colorField('tabActive', 'Selected icon colour', '', true)}
+      ${switchField('tabBarEverywhere', 'Use on every page with the menu bar', 'ปิด = แถบเมนูล่างของธีมขึ้นเฉพาะหน้า Home')}
+
+      <div class="sec-title"><i class="fa-solid fa-star"></i> Effects</div>
+      ${switchField('sparkles', 'Twinkling sparkles', 'ประกายวิบวับอยู่กับที่บนหน้า Home (ไม่มีของร่วง)')}
+      ${theme.config.sparkles ? colorField('sparkleColor', 'Sparkle colour', '') : ''}
+      ${switchField('floatingCandles', 'Floating candles', 'เทียนลอยเหนือป้าย Champ (แบบธีม Magic Hour)')}
+      ${decorField()}`;
+  }
+
+  function onName(v) {
+    theme.name = v;
+    if (isNew && !theme.idTouched) {
+      theme.id = slugify(v);
+      const el = document.getElementById('f-id');
+      if (el) el.value = theme.id;
+    }
+  }
+  function setCfg(k, v) { theme.config[k] = v; render(); }
+  function setDecor(k, v) { theme.config.decor[k] = v; render(); }
+  function setColor(k, v) {
+    v = String(v || '').trim();
+    if (v && !v.startsWith('#')) v = '#' + v;
+    if (v && !isHex(v)) { toast('สีต้องเป็นแบบ #RRGGBB'); render(); return; }
+    theme.config[k] = v.toLowerCase();
+    // พิมพ์/ลากสีอยู่ -> อัปเดตแค่ตัวอย่าง+ช่องข้อความ ไม่วาดฟอร์มใหม่ (ตัวเลือกสีจะได้ไม่ปิดเอง)
+    const hex = document.getElementById('hex-' + k);
+    if (hex) hex.value = theme.config[k];
+    refreshMock();
+  }
+  function setPreset(p) { theme.preset = p || null; render(); }
+
+  // ---------- รูป ----------
+  function pickImage(key) {
+    if (!theme.id || !/^[a-z][a-z0-9-]{1,29}$/.test(theme.id)) { toast('ตั้งชื่อ/รหัสธีมก่อนอัปโหลดรูป'); return; }
+    pendingImage = key;
+    const inp = document.getElementById('file-input');
+    inp.value = '';
+    inp.click();
+  }
+  function shrinkPhoto(file, max) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        if (scale >= 1) return resolve(file);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => resolve(b || file), file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.9);
+      };
+      img.onerror = () => resolve(file);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  document.getElementById('file-input').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    const key = pendingImage;
+    if (!file || !key) return;
+    if (!file.type.startsWith('image/')) { toast('กรุณาเลือกไฟล์รูปภาพ'); return; }
+    if (file.size > 15 * 1024 * 1024) { toast('ไฟล์ใหญ่เกิน 15MB'); return; }
+    const btn = document.querySelector(`[data-img="${key}"]`);
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...'; }
+    try {
+      const blob = await shrinkPhoto(file, 2000);
+      const url = await blm48UploadImageToBucket('app-assets', `theme-${theme.id}-${key}`, blob);
+      theme.config[key] = url;
+      toast('อัปโหลดแล้ว — กด Save เพื่อบันทึก');
+    } catch (err) {
+      console.error('upload error', err);
+      toast('อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง');
+    }
+    render();
+  });
+
+  // ---------- บันทึก / ลบ ----------
+  function cleanConfig() {
+    if (theme.preset) return {};
+    const c = JSON.parse(JSON.stringify(theme.config));
+    Object.keys(c).forEach(k => { if (c[k] === '' || c[k] == null) delete c[k]; });
+    if (c.decor) {
+      Object.keys(c.decor).forEach(k => { if (!c.decor[k]) delete c.decor[k]; });
+      if (!Object.keys(c.decor).length) delete c.decor;
+    }
+    if (!c.sparkles) delete c.sparkleColor;
+    return c;
+  }
+  async function save() {
+    if (saving) return;
+    const msg = document.getElementById('msg');
+    msg.textContent = '';
+    if (!theme.name.trim()) { msg.textContent = 'กรุณาใส่ชื่อธีม'; return; }
+    if (!/^[a-z][a-z0-9-]{1,29}$/.test(theme.id)) { msg.textContent = 'รหัสธีมใช้ได้แค่ a-z 0-9 และ - (2-30 ตัว ขึ้นต้นด้วยตัวอักษร)'; return; }
+    if (!theme.start || !theme.end || theme.end < theme.start) { msg.textContent = 'วันจบต้องไม่ก่อนวันเริ่ม'; return; }
+    saving = true;
+    const btn = document.getElementById('save-btn');
+    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    const res = await blm48AdminSaveAppTheme(user.username, {
+      id: theme.id, name: theme.name.trim(), start: theme.start, end: theme.end,
+      priority: theme.priority || 0, enabled: theme.enabled, preset: theme.preset || '',
+      config: cleanConfig(), isNew: isNew
+    });
+    saving = false;
+    if (!res || res.status !== 'success') {
+      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save';
+      msg.textContent = (res && res.message) || 'บันทึกไม่สำเร็จ';
+      return;
+    }
+    if (window.BLM48Festival) BLM48Festival.clearCache();
+    if (isNew) {
+      isNew = false;
+      history.replaceState(null, '', 'admin_app_theme_edit?id=' + encodeURIComponent(theme.id));
+    }
+    toast('บันทึกแล้ว');
+    render();
+  }
+  function previewHome() {
+    if (window.BLM48Festival) BLM48Festival.clearCache();
+    window.open('/?festival=' + encodeURIComponent(theme.id), '_blank');
+  }
+  let delArmed = false;
+  async function del() {
+    const btn = document.getElementById('del-btn');
+    if (!delArmed) {
+      delArmed = true;
+      btn.classList.add('confirm');
+      btn.innerHTML = '<i class="fa-solid fa-trash"></i> Tap again to delete';
+      setTimeout(() => { delArmed = false; if (btn.isConnected) { btn.classList.remove('confirm'); btn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete'; } }, 4000);
+      return;
+    }
+    btn.disabled = true;
+    const res = await blm48AdminDeleteAppTheme(user.username, theme.id);
+    if (!res || res.status !== 'success') { toast((res && res.message) || 'ลบไม่สำเร็จ'); btn.disabled = false; return; }
+    if (window.BLM48Festival) BLM48Festival.clearCache();
+    window.location.href = 'admin_app_themes';
+  }
+
+  async function load() {
+    const id = new URLSearchParams(location.search).get('id');
+    theme = { id: '', name: '', start: todayStr(), end: todayStr(30), priority: 10, enabled: true, preset: null,
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)) };
+    if (id) {
+      const res = await blm48AdminListAppThemes(user.username);
+      if (!res || res.status !== 'success') {
+        document.getElementById('page-content').innerHTML = `<div class="loading-state">${escapeHtml((res && res.message) || 'โหลดไม่สำเร็จ')}</div>`;
+        return;
+      }
+      const row = (res.themes || []).find(r => r.id === id);
+      if (!row) { document.getElementById('page-content').innerHTML = '<div class="loading-state">ไม่พบธีมนี้</div>'; return; }
+      isNew = false;
+      const cfg = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), row.config || {});
+      cfg.decor = Object.assign({}, DEFAULT_CONFIG.decor, (row.config || {}).decor || {});
+      if (row.config && row.config.tabBarEverywhere === undefined) cfg.tabBarEverywhere = true;
+      theme = { id: row.id, name: row.name, start: row.start, end: row.end, priority: row.priority || 0,
+        enabled: row.enabled !== false, preset: row.preset || null, config: cfg };
+    }
+    render();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    user = getUserSession();
+    if (!user) { window.location.href = 'login'; return; }
+    if (!(user.is_admin === true || (user.role && ['admin', 'ceo'].includes(user.role.toLowerCase())))) {
+      document.getElementById('access-denied').style.display = 'block';
+      return;
+    }
+    document.getElementById('page-content').style.display = 'block';
+    load();
+  });
+</script>
+</body>
+</html>

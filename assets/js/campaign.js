@@ -154,9 +154,77 @@ const CAMPAIGN_BANNER_FONTS = {
   xmastree: 'family=Sacramento&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@600;700'
 };
 
+// 🗂️ แบบป้ายต่อเดือนจากฐานข้อมูล (หน้า Admin "App Theme & Banners" -> ตาราง campaign_banner_settings)
+//   ตาราง CAMPAIGN_BANNER_THEMES ด้านบนเป็นตัวสำรอง ตอนยังไม่เคยโหลดข้อมูลจากฐานข้อมูลได้เลย
+//   แคชใน localStorage แล้วเช็กของใหม่ทุก 5 นาที (ป้ายที่แอดมินเพิ่งแก้ จะเห็นตอนเปิดหน้าครั้งถัดไป)
+const CAMPAIGN_BANNER_CACHE_KEY = 'blm48_campaign_banners_v1';
+let campaignBannerSettings = (function () {
+  try {
+    const c = JSON.parse(localStorage.getItem(CAMPAIGN_BANNER_CACHE_KEY) || 'null');
+    return c && c.map && typeof c.map === 'object' ? c.map : null;
+  } catch (e) { return null; }
+})();
+(function refreshCampaignBannerSettings() {
+  let at = 0;
+  try { at = (JSON.parse(localStorage.getItem(CAMPAIGN_BANNER_CACHE_KEY) || 'null') || {}).at || 0; } catch (e) {}
+  if (campaignBannerSettings && Date.now() - at < 5 * 60 * 1000) return;
+  if (typeof blm48Rpc !== 'function') return;
+  blm48Rpc('get_campaign_banner_settings', {}).then(r => {
+    if (!r || r.networkError || r.status || typeof r !== 'object' || Array.isArray(r)) return;
+    campaignBannerSettings = r;
+    try { localStorage.setItem(CAMPAIGN_BANNER_CACHE_KEY, JSON.stringify({ at: Date.now(), map: r })); } catch (e) {}
+  });
+})();
+
+// การตั้งค่าป้ายของ Campaign นี้: c.bannerSetting (หน้า Admin ใช้ดูตัวอย่าง) -> ฐานข้อมูล -> ตารางสำรองในโค้ด
+function campaignBannerSettingFor(c) {
+  if (!c) return null;
+  if (c.bannerSetting) return c.bannerSetting;
+  if (campaignBannerSettings) return campaignBannerSettings[c.yearMonth] || null;
+  const t = CAMPAIGN_BANNER_THEMES[c.yearMonth];
+  const tpl = typeof t === 'function' ? t(c) : t;
+  return tpl ? { template: tpl, genOverrides: {}, cardCollection: CAMPAIGN_BANNER_CARD_COLLECTION[tpl] || null, config: {} } : null;
+}
+
 function campaignBannerTheme(c) {
-  const t = c && CAMPAIGN_BANNER_THEMES[c.yearMonth];
-  return (typeof t === 'function' ? t(c) : t) || null;
+  const st = campaignBannerSettingFor(c);
+  if (!st) return null;
+  const gen = String(c.generation || '').trim();
+  return (st.genOverrides && st.genOverrides[gen]) || st.template || null;
+}
+
+// collection ของการ์ดที่ใช้เป็นรูปเมมเบอร์ (ธีม Christmas Tree / แบบตั้งเองที่เลือกรูปจากการ์ด)
+function campaignBannerCardCollection(c, theme) {
+  const st = campaignBannerSettingFor(c);
+  return (st && st.cardCollection) || CAMPAIGN_BANNER_CARD_COLLECTION[theme] || '';
+}
+
+// ฟอนต์ที่เลือกได้ในป้ายแบบตั้งเอง (ชื่อฟอนต์ -> query ของ Google Fonts)
+const CAMPAIGN_BANNER_CUSTOM_FONTS = {
+  'Playfair Display': 'family=Playfair+Display:wght@600;700',
+  'Cinzel Decorative': 'family=Cinzel+Decorative:wght@700',
+  'Cormorant Garamond': 'family=Cormorant+Garamond:wght@600;700',
+  'Sacramento': 'family=Sacramento',
+  'Great Vibes': 'family=Great+Vibes',
+  'Pacifico': 'family=Pacifico',
+  'Dela Gothic One': 'family=Dela+Gothic+One',
+  'Bebas Neue': 'family=Bebas+Neue',
+  'Abril Fatface': 'family=Abril+Fatface',
+  'Montserrat': 'family=Montserrat:wght@600;700',
+  'Quicksand': 'family=Quicksand:wght@600;700',
+  'Mitr': 'family=Mitr:wght@500;600'
+};
+function loadCampaignBannerCustomFonts(cfg) {
+  const fams = [cfg.titleFont, cfg.nameFont, 'Montserrat'].filter(f => CAMPAIGN_BANNER_CUSTOM_FONTS[f]);
+  fams.forEach(f => {
+    const id = 'cb-font-c-' + f.replace(/\W/g, '');
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?${CAMPAIGN_BANNER_CUSTOM_FONTS[f]}&display=swap`;
+    document.head.appendChild(link);
+  });
 }
 
 function loadCampaignBannerFont(theme) {
@@ -259,6 +327,18 @@ function campaignBannerNameSize(name, max, boxW, charW) {
   .cb-xt-date { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); }
   .cb-xt-date b { font-weight: 700; font-size: calc(var(--u) * 44); line-height: 1; }
   .cb-xt-date span { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: calc(var(--u) * 12); letter-spacing: 0.3em; color: #E8D7B0; }
+
+  /* ===== แบบตั้งเอง (custom: หน้า Admin App Theme & Banners) ===== */
+  .cb-root img.cb-cu-bg { object-fit: cover; object-position: center; }
+  .cb-cu-frame { position: absolute; box-sizing: border-box; overflow: hidden; background: rgba(0,0,0,0.18); }
+  .cb-root .cb-cu-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+  .cb-cu-left, .cb-cu-right { position: absolute; top: 0; bottom: 0; width: calc(var(--u) * 370); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 14); text-align: center; }
+  .cb-cu-left { left: calc(var(--u) * 22); }
+  .cb-cu-right { left: calc(var(--u) * 928); }
+  .cb-cu-title { font-size: calc(var(--u) * 58); line-height: 1.04; font-weight: 700; }
+  .cb-cu-pill { padding: calc(var(--u) * 9) calc(var(--u) * 26); border-radius: 999px; font-family: 'Montserrat', 'Quicksand', sans-serif; font-size: calc(var(--u) * 15); font-weight: 700; letter-spacing: 0.2em; white-space: nowrap; }
+  .cb-cu-name { line-height: 1.02; font-weight: 700; white-space: nowrap; }
+  .cb-cu-small { font-family: 'Montserrat', 'Quicksand', sans-serif; font-weight: 700; font-size: calc(var(--u) * 14); letter-spacing: 0.3em; white-space: nowrap; }
   `;
   const style = document.createElement('style');
   style.id = 'cb-banner-styles';
@@ -274,7 +354,66 @@ function renderCampaignBanner(c) {
   if (theme === 'sakura') return renderCampaignBannerSakura(c);
   if (theme === 'ocean') return renderCampaignBannerOcean(c);
   if (theme === 'xmastree') return renderCampaignBannerXmasTree(c);
+  if (theme === 'custom') return renderCampaignBannerCustom(c);
   return renderCampaignBannerMagicHour(c);
+}
+
+// 🎨 แบบตั้งเอง: พื้นหลังเป็นรูปที่ออกแบบมา (1320x662) หรือสีไล่ 2 สี, กรอบรูปเมมเบอร์ปรับตำแหน่ง/ทรงได้,
+//   ชื่อ Campaign ซ้าย ชื่อเมมเบอร์ขวา (ซ่อนได้ ถ้าในรูปพื้นหลังมีตัวหนังสืออยู่แล้ว), รูปตกแต่งทับด้านบนได้ (PNG พื้นใส)
+//   ค่าทั้งหมดมาจาก config ของ campaign_banner_settings (หน้า admin_campaign_banner_edit)
+function cbColor(v, fallback) { return /^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v) : fallback; }
+function cbUrl(v) { return /^https:\/\/[^\s"'()\\<>]+$/.test(String(v || '')) ? String(v) : ''; }
+function cbNum(v, def, min, max) { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; }
+function cbFont(v, fallback) { return CAMPAIGN_BANNER_CUSTOM_FONTS[v] ? v : fallback; }
+
+function renderCampaignBannerCustom(c) {
+  const st = campaignBannerSettingFor(c) || {};
+  const cfg = st.config || {};
+  loadCampaignBannerCustomFonts(cfg);
+  const name = String(c.memberName || '').trim();
+  const isBday = !!c.isBirthMonth;
+  const d = campaignBannerDates(c);
+  const txt = cbColor(cfg.textColor, '#FFFFFF');
+  const acc = cbColor(cfg.accentColor, '#C1121F');
+  const glow = cbColor(cfg.glowColor, '');
+  const tf = cbFont(cfg.titleFont, 'Playfair Display');
+  const nf = cbFont(cfg.nameFont, tf);
+  const bg1 = cbColor(cfg.bgColor, '#2A0A10');
+  const bg2 = cbColor(cfg.bgColor2, bg1);
+  const bgImg = cbUrl(cfg.bgImage);
+  const overlay = cbUrl(cfg.overlayImage);
+  const shape = ['rect', 'rounded', 'arch', 'circle'].includes(cfg.frameShape) ? cfg.frameShape : 'rounded';
+  const fx = cbNum(cfg.frameX, 410, 0, 1300);
+  const fy = cbNum(cfg.frameY, 40, 0, 640);
+  const fw = cbNum(cfg.frameW, 500, 40, 1320);
+  const fh = shape === 'circle' ? fw : cbNum(cfg.frameH, 582, 40, 662);
+  const bw = cbNum(cfg.frameBorderWidth, 6, 0, 30);
+  const bc = cbColor(cfg.frameBorder, '#FFFFFF');
+  const fglow = cbColor(cfg.frameGlow, '');
+  const radius = shape === 'rect' ? '0' : shape === 'circle' ? '50%'
+    : shape === 'arch' ? `calc(var(--u) * ${fw / 2}) calc(var(--u) * ${fw / 2}) calc(var(--u) * 18) calc(var(--u) * 18)` : 'calc(var(--u) * 28)';
+  const frameShadow = fglow ? `0 0 calc(var(--u) * 60) calc(var(--u) * 8) ${fglow}` : '0 calc(var(--u) * 12) calc(var(--u) * 26) rgba(0,0,0,0.35)';
+  const textShadow = glow ? `0 0 calc(var(--u) * 22) ${glow}, 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(0,0,0,0.6)` : '0 calc(var(--u) * 2) calc(var(--u) * 10) rgba(0,0,0,0.45)';
+  const collection = cfg.photoSource === 'card' ? campaignBannerCardCollection(c, 'custom') : '';
+  const photo = collection
+    ? `<img class="cb-photo" data-cb-card="${escapeAttr(name.toLowerCase())}" data-cb-collection="${escapeAttr(collection)}" src="${escapeAttr(c.profileImage || 'assets/images/default-avatar.png')}" alt="" draggable="false">`
+    : campaignBannerPhoto(c, 'cb-photo');
+  const nameSize = campaignBannerNameSize(name, 64, 340, 0.6);
+  return `
+    <div class="cb-root cb-custom" style="background: linear-gradient(135deg, ${bg1} 0%, ${bg2} 100%); color: ${txt}; font-family: '${tf}', serif;" aria-label="${escapeAttr((isBday ? 'Birthday Campaign ' : 'Champ Campaign ') + name)}">
+      ${bgImg ? `<img class="cb-abs cb-cu-bg" src="${escapeAttr(bgImg)}" alt="" draggable="false">` : ''}
+      <div class="cb-cu-frame" style="left: calc(var(--u) * ${fx}); top: calc(var(--u) * ${fy}); width: calc(var(--u) * ${fw}); height: calc(var(--u) * ${fh}); border-radius: ${radius}; border: calc(var(--u) * ${bw}) solid ${bc}; box-shadow: ${frameShadow};">${photo}</div>
+      ${overlay ? `<img class="cb-abs" src="${escapeAttr(overlay)}" alt="" draggable="false">` : ''}
+      ${cfg.showTitle === false ? '' : `<div class="cb-cu-left" style="text-shadow: ${textShadow};">
+        <div class="cb-cu-title">${isBday ? 'Birthday' : 'Champ'}<br>Campaign</div>
+        <div class="cb-cu-pill" style="background: ${acc}; color: ${txt}; text-shadow: none;">${escapeHtml(isBday ? 'HAPPY BIRTHDAY' : d.month)}</div>
+      </div>`}
+      ${cfg.showName === false ? '' : `<div class="cb-cu-right" style="text-shadow: ${textShadow};">
+        <div class="cb-cu-name" style="font-family: '${nf}', serif; font-size: calc(var(--u) * ${nameSize});">${escapeHtml(name)}</div>
+        <div class="cb-cu-small">${escapeHtml(isBday ? d.birthday : d.period)}</div>
+      </div>`}
+      ${cfg.showLogos === false ? '' : `<img class="cb-abs${isBday ? '' : ' cb-no-cake'}" src="${CAMPAIGN_BANNER_LOGOS}" alt="" draggable="false">`}
+    </div>`;
 }
 
 // 🎄 Christmas Tree: พื้นเขียว ต้นคริสต์มาสใหญ่ซ้ายที่มีชื่อ Campaign อยู่ข้างใน กรอบรูปสี่เหลี่ยมกลาง ชื่อ+วันที่ขวา
@@ -294,7 +433,7 @@ function renderCampaignBannerXmasTree(c) {
   const lines = CAMPAIGN_BANNER_NAME_LINES[name.toLowerCase()] || [name];
   const longest = Math.max(...lines.map(l => l.length), 1);
   const nameSize = Math.min(52, Math.floor(196 / (longest * 0.55)));
-  const collection = CAMPAIGN_BANNER_CARD_COLLECTION.xmastree;
+  const collection = campaignBannerCardCollection(c, 'xmastree');
   const snow = (x, y, s, col) => `<use href="#cbxt-snow" transform="translate(${x} ${y}) scale(${s})" stroke="${col}" fill="${col}"/>`;
   const star = (x, y, s) => `<use href="#cbxt-star" transform="translate(${x} ${y}) scale(${s})" fill="#E8D7B0" stroke="#E8D7B0"/>`;
   const tree = 'M285 70 Q 250 140 190 195 L 228 195 Q 180 260 120 318 L 168 318 Q 115 385 60 448 L 112 448 Q 75 515 25 588 L 545 588 Q 495 515 458 448 L 510 448 Q 455 385 402 318 L 450 318 Q 390 260 342 195 L 380 195 Q 320 140 285 70 Z';
@@ -322,7 +461,7 @@ function renderCampaignBannerXmasTree(c) {
         ${star(48, 190, 1.1)}${star(548, 610, 1.2)}${star(470, 110, 0.8)}
         <g fill="#E8D7B0"><circle cx="210" cy="250" r="3"/><circle cx="420" cy="280" r="3.5"/><circle cx="250" cy="500" r="3"/><circle cx="140" cy="440" r="2.5"/><circle cx="430" cy="440" r="3"/><circle cx="110" cy="80" r="3"/><circle cx="540" cy="250" r="3"/></g>
       </svg>
-      <div class="cb-xt-photo"><img class="cb-photo" data-cb-card="${escapeAttr(name.toLowerCase())}" data-cb-collection="${escapeAttr(collection)}" src="${escapeAttr(c.profileImage || 'assets/images/default-profile.png')}" alt="" draggable="false"></div>
+      <div class="cb-xt-photo"><img class="cb-photo" data-cb-card="${escapeAttr(name.toLowerCase())}" data-cb-collection="${escapeAttr(collection)}" src="${escapeAttr(c.profileImage || 'assets/images/default-avatar.png')}" alt="" draggable="false"></div>
       <svg class="cb-abs" viewBox="0 0 1320 662" aria-hidden="true">
         ${snow(580, 86, 1.6, '#F2A7C3')}${snow(1072, 96, 1.2, '#8FB8E8')}${star(1068, 572, 1.3)}${snow(1200, 470, 0.9, '#FFFFFF')}${star(1250, 110, 0.9)}${snow(1130, 70, 0.7, '#F2A7C3')}
       </svg>
@@ -367,7 +506,7 @@ function hydrateCampaignCardPhotos() {
 // รูปที่บันทึกไว้กับ Campaign (bannerPhoto) = ล็อกตั้งแต่เปิด Campaign -> ใช้รูปนี้ตลอด ไม่เปลี่ยนตามรูปใหม่บนเว็บ
 function campaignBannerPhoto(c, cls) {
   const frozen = !!c.bannerPhoto;
-  return `<img class="${cls}" data-cb-member="${escapeAttr(String(c.memberName || '').trim())}" data-cb-campaign="${escapeAttr(c.id)}" data-cb-saved="${escapeAttr(c.bannerPhoto || '')}"${frozen ? ' data-cb-done="1"' : ''} src="${escapeAttr(c.bannerPhoto || c.profileImage || 'assets/images/default-profile.png')}" alt="" referrerpolicy="no-referrer" draggable="false">`;
+  return `<img class="${cls}" data-cb-member="${escapeAttr(String(c.memberName || '').trim())}" data-cb-campaign="${escapeAttr(c.id)}" data-cb-saved="${escapeAttr(c.bannerPhoto || '')}"${frozen ? ' data-cb-done="1"' : ''} src="${escapeAttr(c.bannerPhoto || c.profileImage || 'assets/images/default-avatar.png')}" alt="" referrerpolicy="no-referrer" draggable="false">`;
 }
 const CAMPAIGN_BANNER_LOGOS = 'assets/img/campaign-banner/magic-hour/logos.png';
 const CAMPAIGN_BANNER_SPARK = 'M0 -16 C1.5 -4 4 -1.5 16 0 C4 1.5 1.5 4 0 16 C-1.5 4 -4 1.5 -16 0 C-4 -1.5 -1.5 -4 0 -16Z';
@@ -470,7 +609,7 @@ function renderCampaignBannerMagicHour(c) {
 // รูปปกของ Campaign: ธีมประจำเดือน -> Banner อัตโนมัติ / ไม่มีธีม -> รูปปก (cover_url หรือรูปโปรไฟล์)
 function renderCampaignCoverArt(c) {
   if (campaignBannerTheme(c)) return renderCampaignBanner(c);
-  return `<img src="${escapeAttr(c.coverImage || 'assets/images/default-profile.png')}" alt="" loading="lazy" draggable="false" oncontextmenu="return false">`;
+  return `<img src="${escapeAttr(c.coverImage || 'assets/images/default-avatar.png')}" alt="" loading="lazy" draggable="false" oncontextmenu="return false">`;
 }
 
 // โหลด champ-splash.js (ตัวดึงรูปจากเว็บ Official + แคช) เฉพาะตอนที่มี Banner ต้องใช้

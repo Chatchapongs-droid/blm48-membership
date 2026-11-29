@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <script src="assets/js/back-nav.js"></script>
+    <title>BLM48 Membership | App Theme &amp; Banners</title>
+    <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s32">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s180">
+    <meta name="apple-mobile-web-app-title" content="BLM48">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/glassmorphism.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/campaign.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Quicksand', 'Google Sans', sans-serif; margin: 0; min-height: 100vh; color: #444; background: #fff; }
+        .top-navigation-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+        .page-wrapper { max-width: 760px; margin: 0 auto; padding: 14px 12px 100px; }
+        #access-denied { display: none; text-align: center; padding: 80px 20px; color: #767676; }
+        #page-content { display: none; }
+        .legend { background: #fffaf0; border: 1px solid #ffe6ae; padding: 12px 14px; font-size: 12.5px; color: #6b5a3a; line-height: 1.8; margin-bottom: 12px; }
+        .legend summary { cursor: pointer; font-weight: 700; color: #6b5a3a; list-style: none; }
+        .legend summary::-webkit-details-marker { display: none; }
+        .legend summary::after { content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-left: 6px; }
+        .legend[open] summary::after { content: '\f106'; }
+        .legend[open] summary { margin-bottom: 6px; }
+        .empty-state, .loading-state { text-align: center; color: #767676; font-size: 13px; padding: 30px 20px; }
+
+        .tabs { display: flex; background: #f4f4f4; border-radius: 22px; padding: 3px; margin: 4px 0 10px; }
+        .tab { flex: 1; border: none; background: transparent; border-radius: 20px; padding: 9px 10px; font-family: inherit; font-size: 13.5px; font-weight: 700; color: #5f5f5f; cursor: pointer; }
+        .tab.active { background: #ffc107; color: #222; }
+
+        .add-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; border-radius: 30px; border: 1px dashed #f0c64a; background: #fffcf0; color: #8a6d00; font-family: inherit; font-size: 13.5px; font-weight: 700; text-decoration: none; margin-bottom: 6px; }
+
+        .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; text-decoration: none; color: inherit; }
+        .swatch { width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0; background: #f4f4f4 center / cover no-repeat; border: 1px solid #eee; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
+        .banner-thumb { width: 92px; flex-shrink: 0; position: relative; aspect-ratio: 1320 / 662; border-radius: 8px; overflow: hidden; background: #f4f4f4; }
+        .info { flex: 1; min-width: 0; }
+        .name { font-weight: 700; font-size: 15px; color: #333; }
+        .sub { font-size: 12.5px; color: #767676; margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 20px; font-size: 11.5px; font-weight: 700; background: #f1f1f1; color: #5f5f5f; }
+        .pill.live { background: #e9f8ef; color: #157a40; }
+        .pill.now { background: #ffc107; color: #222; }
+        .pill.soon { background: #eef4ff; color: #2a5bbf; }
+        .pill.off { background: #fdecec; color: #c03535; }
+        .arrow { color: #bbb; }
+        .group-title { font-size: 12px; font-weight: 700; color: #767676; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 0; }
+    </style>
+    <link rel="stylesheet" href="assets/css/admin-theme.css">
+</head>
+<body>
+
+<div class="top-navigation-bar">
+    <button type="button" class="back-circle-btn" onclick="blm48Back('admin')" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="top-bar-title">App Theme &amp; Banners</div>
+</div>
+
+<div class="page-wrapper">
+    <div id="access-denied"><i class="fa-solid fa-lock"></i><br>หน้านี้สำหรับ Role Admin เท่านั้นค่ะ</div>
+    <div id="page-content">
+        <details class="legend">
+            <summary><i class="fa-solid fa-circle-info"></i> How it works</summary>
+            <b>App Theme</b> = หน้าตาแอป (หัวหน้า Home, สี, แถบเมนูล่าง, ไอคอนตกแต่ง) ตามช่วงวันที่ — ขึ้นและหมดเองตามวัน (เวลาเครื่องผู้ใช้)<br>
+            ถ้าช่วงวันทับกัน ธีมที่ <b>Priority</b> สูงกว่าชนะ (เท่ากัน = ธีมที่เริ่มทีหลังชนะ)<br>
+            <b>Campaign Banner</b> = แบบป้าย Champ / Birthday Campaign ของแต่ละเดือน — เดือนที่ไม่ได้ตั้ง จะใช้รูปปกของ Campaign แทน<br>
+            ผู้ใช้เห็นของที่แก้ภายในประมาณ 5 นาที (แอปจำค่าเดิมไว้ชั่วคราวเพื่อให้เปิดหน้าเร็ว)
+        </details>
+
+        <div class="tabs">
+            <button type="button" class="tab" data-tab="themes" onclick="setTab('themes')"><i class="fa-solid fa-palette"></i> App Themes</button>
+            <button type="button" class="tab" data-tab="banners" onclick="setTab('banners')"><i class="fa-solid fa-image"></i> Campaign Banners</button>
+        </div>
+
+        <div id="pane-themes">
+            <a class="add-btn" href="admin_app_theme_edit"><i class="fa-solid fa-plus"></i> New App Theme</a>
+            <div id="theme-list"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+        </div>
+        <div id="pane-banners" style="display:none">
+            <a class="add-btn" href="admin_campaign_banner_edit"><i class="fa-solid fa-plus"></i> New Month Banner</a>
+            <div id="banner-list"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+  let user = null;
+  let themes = [];
+  let banners = [];
+  const PRESET_NAMES = { sustainable: 'Sustainable', magichour: 'Magic Hour', christmas: 'Christmas' };
+  const TEMPLATE_NAMES = { magichour: 'Magic Hour', sakura: 'Sakura', ocean: 'Ocean', xmastree: 'Christmas Tree', custom: 'Custom design' };
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  let tab = 'themes';
+  try { tab = sessionStorage.getItem('adminAppThemesTab') || 'themes'; } catch (e) {}
+  function setTab(t) {
+    tab = t;
+    try { sessionStorage.setItem('adminAppThemesTab', t); } catch (e) {}
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    document.getElementById('pane-themes').style.display = t === 'themes' ? '' : 'none';
+    document.getElementById('pane-banners').style.display = t === 'banners' ? '' : 'none';
+  }
+
+  function todayStr() {
+    const n = new Date();
+    return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  }
+  function dateText(s) {
+    const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '-';
+    if (m[1] === '2099') return 'no end date';
+    return `${parseInt(m[3], 10)} ${MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}`;
+  }
+  function monthText(ym) {
+    const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+    return m ? `${MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}` : ym;
+  }
+
+  // ธีมที่แอปกำลังโชว์อยู่วันนี้ (ตรรกะเดียวกับ festivals.js)
+  function showingNowId() {
+    const t = todayStr();
+    const live = themes.filter(r => r.enabled !== false && r.start <= t && t <= r.end)
+      .sort((a, b) => ((b.priority || 0) - (a.priority || 0)) || (a.start < b.start ? 1 : a.start > b.start ? -1 : 0));
+    return live.length ? live[0].id : null;
+  }
+
+  function themeRow(r, nowId) {
+    const t = todayStr();
+    const c = r.config || {};
+    let status;
+    if (r.enabled === false) status = '<span class="pill off">Off</span>';
+    else if (r.id === nowId) status = '<span class="pill now"><i class="fa-solid fa-eye"></i> Showing now</span>';
+    else if (r.start <= t && t <= r.end) status = '<span class="pill live">Live (lower priority)</span>';
+    else if (r.start > t) status = '<span class="pill soon">Scheduled</span>';
+    else status = '<span class="pill">Ended</span>';
+    const swatchStyle = c.headerImage ? `background-image:url('${escapeAttr(c.headerImage)}')`
+      : `background:${escapeAttr(/^#[0-9a-f]{6}$/i.test(c.primary || '') ? c.primary : '#d9d9d9')}`;
+    const kind = r.preset ? `Preset: ${escapeHtml(PRESET_NAMES[r.preset] || r.preset)}` : 'Custom';
+    return `
+      <a class="row" href="admin_app_theme_edit?id=${encodeURIComponent(r.id)}">
+        <div class="swatch" style="${swatchStyle}">${r.preset ? '<i class="fa-solid fa-wand-magic-sparkles"></i>' : ''}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(r.name)}</div>
+          <div class="sub"><span><i class="fa-regular fa-calendar"></i> ${dateText(r.start)} – ${dateText(r.end)}</span></div>
+          <div class="sub" style="margin-top:5px">${status}<span class="pill">${kind}</span>${r.priority ? `<span class="pill">Priority ${Number(r.priority)}</span>` : ''}</div>
+        </div>
+        <i class="fa-solid fa-chevron-right arrow"></i>
+      </a>`;
+  }
+
+  function renderThemes() {
+    const box = document.getElementById('theme-list');
+    if (!themes.length) { box.innerHTML = '<div class="empty-state">ยังไม่มีธีม</div>'; return; }
+    const t = todayStr();
+    const nowId = showingNowId();
+    const groups = [
+      ['Now & upcoming', themes.filter(r => r.end >= t).sort((a, b) => a.start < b.start ? -1 : 1)],
+      ['Ended', themes.filter(r => r.end < t)]
+    ].filter(([, arr]) => arr.length);
+    box.innerHTML = groups.map(([title, arr]) => `<div class="group-title">${title}</div>${arr.map(r => themeRow(r, nowId)).join('')}`).join('');
+  }
+
+  // ตัวอย่างป้ายเล็กๆ ในรายการ: ใช้ตัววาดจริงของ campaign.js กับเมมเบอร์ตัวอย่าง
+  function bannerThumb(b) {
+    const sample = { id: '', yearMonth: b.yearMonth, memberName: 'Member', generation: '', isBirthMonth: false,
+      bannerSetting: b, profileImage: 'assets/images/default-avatar.png' };
+    try { return renderCampaignBanner(sample); } catch (e) { return ''; }
+  }
+
+  function renderBanners() {
+    const box = document.getElementById('banner-list');
+    if (!banners.length) { box.innerHTML = '<div class="empty-state">ยังไม่ได้ตั้งป้ายเดือนไหนเลย</div>'; return; }
+    const nowYm = todayStr().slice(0, 7);
+    box.innerHTML = banners.map(b => {
+      const over = Object.entries(b.genOverrides || {}).map(([g, t]) => `<span class="pill">Gen ${escapeHtml(g)}: ${escapeHtml(TEMPLATE_NAMES[t] || t)}</span>`).join('');
+      const when = b.yearMonth === nowYm ? '<span class="pill now">This month</span>'
+        : (b.yearMonth > nowYm ? '<span class="pill soon">Upcoming</span>' : '<span class="pill">Past</span>');
+      return `
+        <a class="row" href="admin_campaign_banner_edit?ym=${encodeURIComponent(b.yearMonth)}">
+          <div class="banner-thumb">${bannerThumb(b)}</div>
+          <div class="info">
+            <div class="name">${escapeHtml(monthText(b.yearMonth))}</div>
+            <div class="sub"><span>${escapeHtml(TEMPLATE_NAMES[b.template] || b.template)}</span></div>
+            <div class="sub" style="margin-top:5px">${when}${over}</div>
+          </div>
+          <i class="fa-solid fa-chevron-right arrow"></i>
+        </a>`;
+    }).join('');
+  }
+
+  async function load() {
+    const res = await blm48AdminListAppThemes(user.username);
+    if (!res || res.status !== 'success') {
+      const msg = `<div class="empty-state">${escapeHtml((res && res.message) || 'โหลดไม่สำเร็จ')}</div>`;
+      document.getElementById('theme-list').innerHTML = msg;
+      document.getElementById('banner-list').innerHTML = msg;
+      return;
+    }
+    themes = res.themes || [];
+    banners = res.banners || [];
+    renderThemes();
+    renderBanners();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    user = getUserSession();
+    if (!user) { window.location.href = 'login'; return; }
+    if (!(user.is_admin === true || (user.role && ['admin', 'ceo'].includes(user.role.toLowerCase())))) {
+      document.getElementById('access-denied').style.display = 'block';
+      return;
+    }
+    document.getElementById('page-content').style.display = 'block';
+    setTab(tab === 'banners' ? 'banners' : 'themes');
+    load();
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted && user) load(); });
+</script>
+</body>
+</html>

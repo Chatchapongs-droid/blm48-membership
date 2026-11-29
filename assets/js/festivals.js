@@ -10,6 +10,10 @@
 //    (ยกเว้นธีมที่มี tabBarEverywhere: หน้าอื่นได้แถบเมนูล่างของธีมอย่างเดียว)
 //    ธีมเทศกาลตามปฏิทิน (วันเด็ก ตรุษจีน สงกรานต์ วาเลนไทน์ ลอยกระทง ฮาโลวีน คริสต์มาส ปีใหม่) ถูกเอาออกแล้ว
 //
+// ⚙️ ตั้งแต่ 2026-11-29 ตารางธีมจริงอยู่ในฐานข้อมูล (app_themes) แก้ได้ที่หน้า Admin "App Theme & Banners"
+//    (admin_app_themes) — ธีมแบบ Custom สร้าง CSS จากสี/รูปที่ตั้งไว้ (buildCustomCss), ธีมแบบ preset ใช้ CSS ใน festivals.css
+//    รายการ FESTIVALS ด้านล่าง = แบบสำเร็จรูป (preset) + ตารางสำรองตอนโหลดจากฐานข้อมูลไม่ได้
+//
 // ดูตัวอย่างธีมไหนก็ได้ทุกเวลา: เปิดหน้า Home พร้อม ?festival=<id>
 //   เช่น index?festival=magichour  (จำไว้จนปิดแท็บ)
 //   ?festival=none = ปิดธีมทั้งหมด, ?festival=auto = กลับไปใช้ตามวันที่จริง
@@ -115,17 +119,246 @@
     })) || null;
   }
 
-  const preview = readPreview();
-  const festival = preview === 'none' ? null
-    : (preview && FESTIVALS.find(f => f.id === preview)) || festivalForToday();
-  if (!festival) return;
-  if (!IS_HOME) {
-    if (festival.tabBarEverywhere) document.documentElement.classList.add('theme-tabbar-' + festival.id);
-    return;
+  // ---------------------------------------------------------------------
+  // ธีมจากฐานข้อมูล (หน้า Admin "App Theme & Banners" = admin_app_themes)
+  //   ตาราง app_themes ผ่าน RPC get_app_themes — ถ้ามีข้อมูลจากฐานข้อมูล ใช้ตารางนั้นเป็นหลัก
+  //   (FESTIVALS ด้านบนเป็น "แบบสำเร็จรูป" ให้แถวที่ตั้ง preset และเป็นตารางสำรองตอนยังโหลดไม่ได้)
+  //   แคชไว้ใน localStorage 5 นาที -> ใส่ธีมได้ทันทีใน <head> ไม่กระพริบ แล้วค่อยเช็กของใหม่เบื้องหลัง
+  //   ถ้าธีมที่ได้จากฐานข้อมูลต่างจากที่ใส่ไปแล้ว -> ถอดของเดิมแล้วใส่ใหม่ในหน้านั้นเลย
+  // ---------------------------------------------------------------------
+  const PRESETS = {};
+  FESTIVALS.forEach(function (f) { PRESETS[f.id] = f; });
+  const CACHE_KEY = 'blm48_app_themes_v1';
+  const CACHE_TTL = 5 * 60 * 1000;
+  const SB_URL = typeof BLM48_SUPABASE_URL !== 'undefined' ? BLM48_SUPABASE_URL : 'https://rqhwzbrcgnpxtuaeoxml.supabase.co';
+  const SB_KEY = typeof BLM48_SUPABASE_ANON_KEY !== 'undefined' ? BLM48_SUPABASE_ANON_KEY
+    : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxaHd6YnJjZ25weHR1YWVveG1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUyMjczNjAsImV4cCI6MjEwMDgwMzM2MH0.J0iiUikxLoJKZ5SF9KSz86yf2LU89z8NdPb9rEB89Gw';
+
+  function readCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      return c && Array.isArray(c.themes) ? c : null;
+    } catch (e) { return null; }
+  }
+  function writeCache(themes) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), themes: themes })); } catch (e) {}
+  }
+  function fetchThemes() {
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    return fetch(SB_URL + '/rest/v1/rpc/get_app_themes', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { return Array.isArray(rows) ? rows : null; })
+      .catch(function () { return null; });
   }
 
-  // ใส่คลาสทันทีตั้งแต่ใน <head> กันหน้ากระพริบเป็นธีมเดิมก่อนเปลี่ยน
-  document.documentElement.classList.add('theme-festival', 'theme-' + festival.id);
+  // ค่าที่จะเอาไปเขียนเป็น CSS ต้องผ่านตัวกรองก่อน (กันค่าแปลกๆ จากฐานข้อมูลไปพัง CSS)
+  function safeColor(v, fallback) { return /^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v) : fallback; }
+  function safeUrl(v) { return /^https:\/\/[^\s"'()\\<>]+$/.test(String(v || '')) ? String(v) : ''; }
+  function rgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbStr(hex) { return rgb(hex).join(', '); }
+  // ผสมสี a กับ b (t = สัดส่วนของ b)
+  function mix(a, b, t) {
+    const x = rgb(a), y = rgb(b);
+    return '#' + x.map(function (v, i) {
+      return ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2);
+    }).join('');
+  }
+
+  // ช่องไอคอนพื้นหลังการ์ดอันดับ 5 ช่อง (คลาส Font Awesome เดิมใน index.html #bg-decorations)
+  const DECOR_SLOTS = { crown: 'fa-crown', heart: 'fa-heart', star: 'fa-star', music: 'fa-music', wand: 'fa-wand-magic-sparkles' };
+
+  // แถวจากฐานข้อมูล -> object ธีมแบบเดียวกับ FESTIVALS
+  function fromRow(row) {
+    const preset = row.preset && PRESETS[row.preset];
+    if (preset) return Object.assign({}, preset, { id: row.id, cssId: preset.id, name: row.name, sig: row.id + '|' + row.preset });
+    const c = row.config || {};
+    const decor = {};
+    Object.keys(DECOR_SLOTS).forEach(function (k) {
+      if (c.decor && c.decor[k]) decor[DECOR_SLOTS[k]] = c.decor[k];
+    });
+    return {
+      id: row.id, cssId: row.id, name: row.name, custom: c,
+      sig: row.id + '|' + JSON.stringify(c),
+      barColor: safeColor(c.barColor, '#ffc107'),
+      tabBarEverywhere: c.tabBarEverywhere !== false,
+      sparkles: !!c.sparkles,
+      floatingCandles: !!c.floatingCandles,
+      decorSvgs: decor
+    };
+  }
+
+  function todayStr() {
+    const n = new Date();
+    return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+  }
+
+  // rows = ธีมจากฐานข้อมูล (null = ยังไม่มีข้อมูล -> ใช้ตาราง FESTIVALS ในโค้ด)
+  function resolveFestival(rows, preview) {
+    if (preview === 'none') return null;
+    if (rows) {
+      if (preview) {
+        const p = rows.find(function (r) { return r.id === preview; });
+        if (p) return fromRow(p);
+        if (PRESETS[preview]) return Object.assign({ cssId: preview, sig: preview }, PRESETS[preview]);
+      }
+      const t = todayStr();
+      const live = rows.filter(function (r) { return r.enabled !== false && r.start <= t && t <= r.end; })
+        .sort(function (a, b) { return ((b.priority || 0) - (a.priority || 0)) || (a.start < b.start ? 1 : a.start > b.start ? -1 : 0); });
+      return live.length ? fromRow(live[0]) : null;
+    }
+    const f = (preview && PRESETS[preview]) || festivalForToday();
+    return f ? Object.assign({ cssId: f.id, sig: f.id }, f) : null;
+  }
+
+  // ---------------------------------------------------------------------
+  // CSS ของธีมที่ตั้งค่าเอง (ไม่มี preset): สร้างพาเลตต์ --fx-* จากสีหลัก/สีรอง/สีแถบ แล้วใส่หัวหน้า Home, แถบเมนูล่าง, ประกาย
+  // ---------------------------------------------------------------------
+  function buildCustomCss(f) {
+    const c = f.custom || {};
+    const id = f.cssId;
+    const W = '#ffffff', K = '#000000';
+    const P = safeColor(c.primary, '#e8749f');
+    const A = safeColor(c.accent, '#a48ad6');
+    const B = safeColor(c.barColor, P);
+    const S = 'html.theme-festival.theme-' + id;
+    const T = 'html.theme-tabbar-' + id;
+    let css = 'html.theme-' + id + '{'
+      + '--fx-primary:' + P + ';--fx-primary-rgb:' + rgbStr(P) + ';--fx-primary-soft:' + mix(P, W, 0.2) + ';'
+      + '--fx-accent:' + A + ';--fx-accent-rgb:' + rgbStr(A) + ';--fx-candy:' + mix(A, W, 0.3) + ';'
+      + '--fx-pale:' + mix(P, W, 0.93) + ';--fx-pale-border:' + mix(P, W, 0.8) + ';--fx-pale-hover:' + mix(P, W, 0.88) + ';'
+      + '--fx-bar-1:' + B + ';--fx-bar-2:' + mix(B, K, 0.15) + ';--fx-bar-text:#ffffff;--fx-bar-icon:#ffffff;'
+      + '--fx-tabbar:rgba(' + rgbStr(B) + ',0.92);--fx-tab-muted:' + mix(B, W, 0.65) + ';--fx-tab-text:' + mix(B, W, 0.45) + ';'
+      + '--fx-ink:' + mix(P, K, 0.65) + ';--fx-ink-rgb:' + rgbStr(mix(P, K, 0.65)) + ';--fx-score:' + mix(P, K, 0.2) + ';--fx-price:' + P + ';'
+      + '--fx-bg-1:' + mix(P, W, 0.9) + ';--fx-bg-2:' + mix(A, W, 0.85) + ';--fx-bg-3:' + mix(P, W, 0.92) + ';--fx-bg-base:#ffffff;'
+      + '--fx-orb:rgba(255,255,255,0.85);--fx-orb-glow:rgba(' + rgbStr(P) + ',0.25);'
+      + '--fx-decor-1:' + P + ';--fx-decor-2:' + A + ';--fx-logo:"";--fx-heading:"";--fx-shop-heading:"";}';
+
+    // หัวหน้า Home (โค้งด้านบนของ index.html): รูป + สีพื้นรองรูป / หรือสีล้วน
+    const head = safeUrl(c.headerImage);
+    const headColor = safeColor(c.headerColor, '');
+    if (head || headColor) {
+      css += S + ' body.glass-mesh-bg{--home-curve-fill:' + (headColor || B)
+        + (head ? ' url("' + head + '") center top / 100% auto no-repeat' : '') + ';'
+        + '--home-curve-band:' + safeColor(c.curveBand, mix(P, W, 0.93)) + ';}';
+    } else if (c.curveBand) {
+      css += S + ' body.glass-mesh-bg{--home-curve-band:' + safeColor(c.curveBand, mix(P, W, 0.93)) + ';}';
+    }
+    // ตัวอักษร/ไอคอนบน navbar หน้า Home: หัวเป็นรูปโทนมืด -> ขาว
+    if (c.navText === 'light') {
+      css += S + ' body .navbar :is(.logo-text,.brand),' + S + ' body .navbar .nav-icon{color:#ffffff !important;text-shadow:0 1px 6px rgba(0,0,0,0.45) !important;}';
+    }
+
+    // แถบเมนูล่าง (หน้า Home + หน้าอื่นที่มีแถบเมนูล่าง)
+    const tabImg = safeUrl(c.tabbarImage);
+    const tabColor = safeColor(c.tabbarColor, B);
+    const tabIcon = safeColor(c.tabIcon, mix(tabColor, W, 0.65));
+    const tabActive = safeColor(c.tabActive, '#ffffff');
+    const bar = S + ' .bottom-tab-bar::before,' + T + ' .bottom-tab-bar::before';
+    if (tabImg) {
+      css += bar + '{top:14px !important;border:none !important;border-radius:0 !important;box-shadow:none !important;'
+        + '-webkit-backdrop-filter:none !important;backdrop-filter:none !important;'
+        + 'background:url("' + tabImg + '") center top / cover no-repeat,' + tabColor + ' !important;}';
+    } else {
+      css += bar + '{background:rgba(' + rgbStr(tabColor) + ',0.92) !important;border-top:2px solid ' + P + ' !important;'
+        + 'box-shadow:0 -6px 26px rgba(' + rgbStr(P) + ',0.25) !important;}';
+    }
+    css += S + ' .tab-item,' + T + ' .tab-item{color:' + tabIcon + ';}'
+      + S + ' .tab-item.active,' + T + ' .tab-item.active{color:' + tabActive + ';}'
+      + S + ' .tab-item.active i,' + T + ' .tab-item.active i{filter:drop-shadow(0 2px 6px rgba(' + rgbStr(tabActive) + ',0.6));}'
+      + S + ' #tab-profile-img,' + T + ' #tab-profile-img{border-color:' + tabActive + ' !important;}';
+
+    // สีประกาย
+    if (c.sparkles) {
+      const sp = safeColor(c.sparkleColor, '#ffffff');
+      css += S + ' #fx-deco .fx-sparkle{background:radial-gradient(circle,#ffffff 0 35%,rgba(' + rgbStr(sp) + ',0.7) 55%,transparent 72%);'
+        + 'box-shadow:0 0 8px 2px rgba(255,255,255,0.85),0 0 14px 4px rgba(' + rgbStr(sp) + ',0.45);}';
+    }
+    return css;
+  }
+
+  // ---------------------------------------------------------------------
+  // ใส่ / ถอดธีม
+  // ---------------------------------------------------------------------
+  let festival = null;
+  let addedClasses = [];
+  let originalThemeColor = null;
+
+  function applyFestival(f) {
+    festival = f;
+    if (!f) return;
+    const root = document.documentElement;
+    if (f.custom) {
+      const style = document.createElement('style');
+      style.id = 'fx-custom-style';
+      style.textContent = buildCustomCss(f);
+      document.head.appendChild(style);
+    }
+    if (!IS_HOME) {
+      if (f.tabBarEverywhere) addedClasses = ['theme-tabbar-' + f.cssId];
+    } else {
+      // ใส่คลาสทันทีตั้งแต่ใน <head> กันหน้ากระพริบเป็นธีมเดิมก่อนเปลี่ยน
+      addedClasses = ['theme-festival', 'theme-' + f.cssId];
+      if (f.id !== f.cssId) addedClasses.push('theme-' + f.id);
+    }
+    addedClasses.forEach(function (k) { root.classList.add(k); });
+    if (IS_HOME) whenReady(decorate);
+  }
+
+  function removeFestival() {
+    const root = document.documentElement;
+    addedClasses.forEach(function (k) { root.classList.remove(k); });
+    addedClasses = [];
+    ['fx-custom-style', 'fx-deco', 'fx-candles'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    document.querySelectorAll('.bg-decorations .decor-item[data-fx-orig]').forEach(function (icon) {
+      icon.innerHTML = '';
+      icon.classList.remove('fx-decor-svg');
+      icon.classList.add('fa-solid', icon.getAttribute('data-fx-orig'));
+      icon.removeAttribute('data-fx-orig');
+    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && originalThemeColor !== null) meta.content = originalThemeColor;
+    festival = null;
+  }
+
+  function whenReady(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
+    else setTimeout(fn, 0); // ไม่เรียกทันที: ตัวแปรด้านล่าง (DECOR_SVGS) ยังไม่ถูกประกาศตอนนี้
+  }
+
+  const preview = readPreview();
+  const cache = readCache();
+  applyFestival(resolveFestival(cache ? cache.themes : null, preview));
+
+  // เช็กของใหม่จากฐานข้อมูล: แคชเก่ากว่า 5 นาที / ไม่มีแคช / สั่งดูตัวอย่างธีมที่ยังไม่อยู่ในแคช
+  const previewMissing = preview && preview !== 'none' && !(cache && cache.themes.some(function (r) { return r.id === preview; }));
+  if (!cache || Date.now() - cache.at > CACHE_TTL || previewMissing) {
+    fetchThemes().then(function (rows) {
+      if (!rows) return;
+      writeCache(rows);
+      const next = resolveFestival(rows, preview);
+      if ((next && next.sig) === (festival && festival.sig)) return;
+      removeFestival();
+      applyFestival(next);
+    });
+  }
+
+  // ให้หน้า Admin ใช้: ล้างแคช (หลังบันทึก) / รายชื่อภาพวาดไอคอน
+  window.BLM48Festival = {
+    clearCache: function () { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} },
+    decorNames: function () { return Object.keys(DECOR_SVGS); },
+    decorSvg: function (name) { return DECOR_SVGS[name] || ''; },
+    presets: function () { return FESTIVALS.map(function (f) { return { id: f.id, name: f.name }; }); },
+    current: function () { return festival; }
+  };
 
   function setThemeColor() {
     let meta = document.querySelector('meta[name="theme-color"]');
@@ -134,6 +367,7 @@
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
+    if (originalThemeColor === null) originalThemeColor = meta.content || '';
     meta.content = festival.barColor;
   }
 
@@ -265,6 +499,7 @@
     document.querySelectorAll('.bg-decorations .decor-item').forEach(function (icon) {
       Object.keys(svgs).forEach(function (from) {
         if (!icon.classList.contains(from) || !DECOR_SVGS[svgs[from]]) return;
+        icon.setAttribute('data-fx-orig', from); // จำไว้ เผื่อถอดธีมแล้วคืนไอคอนเดิม
         icon.classList.remove('fa-solid', from);
         icon.classList.add('fx-decor-svg');
         icon.innerHTML = DECOR_SVGS[svgs[from]];
@@ -290,16 +525,11 @@
     document.body.appendChild(wrap);
   }
 
-  function init() {
+  function decorate() {
+    if (!festival || !IS_HOME) return;
     setThemeColor();
     buildDecorations();
     swapDecorIcons();
     buildFloatingCandles();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
   }
 })();

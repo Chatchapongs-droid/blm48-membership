@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <script src="assets/js/back-nav.js"></script>
+    <title>BLM48 Membership | Campaign Banner</title>
+    <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s32">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s180">
+    <meta name="apple-mobile-web-app-title" content="BLM48">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/glassmorphism.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/campaign.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Quicksand', 'Google Sans', sans-serif; margin: 0; min-height: 100vh; color: #444; background: #fff; }
+        .top-navigation-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+        .page-wrapper { max-width: 760px; margin: 0 auto; padding: 14px 12px 120px; }
+        #access-denied { display: none; text-align: center; padding: 80px 20px; color: #767676; }
+        #page-content { display: none; }
+        .loading-state { text-align: center; color: #767676; font-size: 13px; padding: 40px 20px; }
+
+        .sec-title { font-weight: 700; font-size: 15px; color: #333; margin: 22px 0 4px; display: flex; align-items: center; gap: 8px; }
+        .field { padding: 10px 0; border-bottom: 1px solid #f3f3f3; }
+        .field label, .field .lbl { display: block; font-size: 12.5px; font-weight: 700; color: #555; margin-bottom: 6px; }
+        .field .hint { font-size: 11.5px; color: #6b6b6b; margin-top: 4px; line-height: 1.5; }
+        .inp { width: 100%; padding: 10px 12px; border: 1px solid #e6e6e6; border-radius: 10px; font-family: inherit; font-size: 14px; color: #333; background: #fff; }
+        .inp:focus { outline: none; border-color: #ffc107; }
+        .inp[readonly] { background: #f7f7f7; color: #6b6b6b; }
+        select.inp { appearance: auto; }
+
+        .color-row { display: flex; align-items: center; gap: 10px; }
+        .color-row input[type=color] { width: 44px; height: 38px; padding: 2px; border: 1px solid #e6e6e6; border-radius: 10px; background: #fff; flex-shrink: 0; cursor: pointer; }
+        .color-row .inp { flex: 1; font-family: ui-monospace, monospace; text-transform: uppercase; }
+        .color-row .clear { border: none; background: none; color: #6b6b6b; font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px; font-family: inherit; }
+
+        .seg { display: inline-flex; background: #f4f4f4; border-radius: 20px; padding: 3px; flex-wrap: wrap; }
+        .seg button { border: none; background: transparent; border-radius: 20px; padding: 7px 13px; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #5f5f5f; cursor: pointer; }
+        .seg button.active { background: #ffc107; color: #222; }
+
+        .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .switch-row .lbl { margin: 0; }
+        .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch span { position: absolute; inset: 0; background: #ddd; border-radius: 26px; transition: .2s; cursor: pointer; }
+        .switch span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+        .switch input:checked + span { background: #ffc107; }
+        .switch input:checked + span::before { transform: translateX(20px); }
+
+        .img-slot { display: flex; gap: 12px; align-items: center; }
+        .img-thumb { width: 120px; aspect-ratio: 1320 / 662; border-radius: 8px; background: #f6f6f6 center / cover no-repeat; border: 1px solid #eee; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #ccc; font-size: 20px; }
+        .btn { border: none; border-radius: 20px; padding: 8px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .btn-up { background: #ffc107; color: #222; }
+        .btn-ghost { background: #fff; color: #555; border: 1px solid #e6e6e6; }
+        .btn-del { background: #fff; color: #c03535; border: 1px solid #f3c6c6; }
+        .btn-del.confirm { background: #d64545; color: #fff; border-color: #d64545; }
+        .btn:disabled { opacity: .5; cursor: default; }
+
+        .gen-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .gen-row .inp { padding: 8px 10px; font-size: 13px; }
+        .gen-row .g-num { width: 80px; flex-shrink: 0; }
+        .gen-row .g-x { border: none; background: none; color: #c03535; font-size: 16px; cursor: pointer; padding: 6px; }
+
+        .range-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #555; margin-top: 8px; }
+        .range-row span { width: 78px; flex-shrink: 0; }
+        .range-row input { flex: 1; accent-color: #ffc107; }
+        .range-row b { width: 40px; text-align: right; font-size: 12px; color: #444; flex-shrink: 0; }
+
+        /* ตัวอย่างป้าย: ติดด้านบนตอนเลื่อนลงไปปรับค่า */
+        .pv-sticky { position: sticky; top: 60px; z-index: 50; background: #fff; padding: 8px 0 10px; border-bottom: 1px solid #f0f0f0; }
+        .pv-tabs { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+        .pv-tabs .inp { width: 140px; padding: 7px 10px; font-size: 13px; }
+        .banner-pv { position: relative; width: 100%; aspect-ratio: 1320 / 662; border-radius: 12px; overflow: hidden; background: #f4f4f4; }
+
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+        .actions .btn { padding: 11px 18px; font-size: 13.5px; }
+        .save-btn { flex: 1; min-width: 160px; }
+        .msg { font-size: 12.5px; margin-top: 10px; color: #c03535; }
+        .toast-msg { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; z-index: 300; display: none; max-width: 90vw; }
+        .note { background: #fffaf0; border: 1px solid #ffe6ae; padding: 10px 12px; font-size: 12.5px; color: #6b5a3a; line-height: 1.7; margin-top: 8px; }
+    </style>
+    <link rel="stylesheet" href="assets/css/admin-theme.css">
+</head>
+<body>
+
+<div class="top-navigation-bar">
+    <button type="button" class="back-circle-btn" onclick="blm48Back('admin_app_themes')" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="top-bar-title" id="page-title">Campaign Banner</div>
+</div>
+
+<div class="page-wrapper">
+    <div id="access-denied"><i class="fa-solid fa-lock"></i><br>หน้านี้สำหรับ Role Admin เท่านั้นค่ะ</div>
+    <div id="page-content"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+</div>
+<input type="file" id="file-input" accept="image/*" style="display:none">
+<div class="toast-msg" id="toast"></div>
+
+<script>
+  let user = null;
+  let isNew = true;
+  let banner = null;
+  let collections = [];
+  let pendingImage = '';
+  let saving = false;
+  // ตัวอย่าง: ชื่อเมมเบอร์ + รุ่น + แบบ Champ/Birthday
+  let pv = { name: 'Emmy', gen: '', bday: false };
+  try { pv = Object.assign(pv, JSON.parse(sessionStorage.getItem('adminBannerPv') || '{}')); } catch (e) {}
+
+  const TEMPLATES = [['magichour', 'Magic Hour'], ['sakura', 'Sakura'], ['ocean', 'Ocean'], ['xmastree', 'Christmas Tree'], ['custom', 'Custom design']];
+  const FONTS = Object.keys(typeof CAMPAIGN_BANNER_CUSTOM_FONTS !== 'undefined' ? CAMPAIGN_BANNER_CUSTOM_FONTS : {});
+  const DEFAULT_CONFIG = {
+    bgImage: '', bgColor: '#2a0a10', bgColor2: '#6b0f1a', overlayImage: '',
+    frameShape: 'rounded', frameX: 410, frameY: 40, frameW: 500, frameH: 582,
+    frameBorder: '#ffffff', frameBorderWidth: 6, frameGlow: '',
+    photoSource: 'official', titleFont: 'Playfair Display', nameFont: 'Playfair Display',
+    textColor: '#ffffff', accentColor: '#c1121f', glowColor: '',
+    showTitle: true, showName: true, showLogos: true
+  };
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(String(v || ''));
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 2600);
+  }
+  function nextMonth() {
+    const n = new Date();
+    const d = new Date(n.getFullYear(), n.getMonth() + 1, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const tplName = id => (TEMPLATES.find(t => t[0] === id) || [id, id])[1];
+
+  // ---------- ตัวอย่างป้าย ----------
+  function previewCampaign() {
+    const ym = banner.yearMonth || nextMonth();
+    return {
+      id: '', yearMonth: ym, memberName: pv.name || 'Member', generation: pv.gen, isBirthMonth: pv.bday,
+      birthday: `${ym}-15`, startedAt: null, profileImage: 'assets/images/default-avatar.png',
+      bannerSetting: { template: banner.template, genOverrides: banner.genOverrides, cardCollection: banner.cardCollection, config: cleanConfig() }
+    };
+  }
+  let pvTimer = null;
+  function refreshPreview() {
+    clearTimeout(pvTimer);
+    pvTimer = setTimeout(() => {
+      const box = document.getElementById('banner-pv');
+      if (!box) return;
+      try { box.innerHTML = renderCampaignBanner(previewCampaign()); } catch (e) { console.error(e); box.innerHTML = ''; }
+    }, 120);
+  }
+  function setPv(k, v) {
+    pv[k] = v;
+    try { sessionStorage.setItem('adminBannerPv', JSON.stringify(pv)); } catch (e) {}
+    refreshPreview();
+  }
+
+  // ---------- ช่องกรอก ----------
+  function colorField(key, label, hint, allowEmpty) {
+    const v = banner.config[key] || '';
+    return `
+      <div class="field">
+        <label>${label}</label>
+        <div class="color-row">
+          <input type="color" value="${isHex(v) ? v : '#ffffff'}" oninput="setColor('${key}', this.value)">
+          <input class="inp" id="hex-${key}" value="${escapeAttr(v)}" placeholder="${allowEmpty ? 'none' : '#RRGGBB'}" maxlength="7" onchange="setColor('${key}', this.value)">
+          ${allowEmpty ? `<button type="button" class="clear" onclick="setColor('${key}', ''); render()">None</button>` : ''}
+        </div>
+        ${hint ? `<div class="hint">${hint}</div>` : ''}
+      </div>`;
+  }
+  function imageField(key, label, hint) {
+    const v = banner.config[key] || '';
+    return `
+      <div class="field">
+        <label>${label}</label>
+        <div class="img-slot">
+          <div class="img-thumb" style="${v ? `background-image:url('${escapeAttr(v)}')` : ''}">${v ? '' : '<i class="fa-regular fa-image"></i>'}</div>
+          <div>
+            <button type="button" class="btn btn-up" data-img="${key}" onclick="pickImage('${key}')"><i class="fa-solid fa-upload"></i> ${v ? 'Change' : 'Upload'}</button>
+            ${v ? `<button type="button" class="btn btn-ghost" onclick="setCfg('${key}', '')">Remove</button>` : ''}
+          </div>
+        </div>
+        ${hint ? `<div class="hint">${hint}</div>` : ''}
+      </div>`;
+  }
+  function switchField(key, label, hint) {
+    return `
+      <div class="field">
+        <div class="switch-row"><span class="lbl">${label}</span>
+          <label class="switch"><input type="checkbox" ${banner.config[key] !== false ? 'checked' : ''} onchange="setCfgSoft('${key}', this.checked)"><span></span></label>
+        </div>
+        ${hint ? `<div class="hint">${hint}</div>` : ''}
+      </div>`;
+  }
+  function rangeRow(key, label, min, max) {
+    const v = Number(banner.config[key]);
+    return `<div class="range-row"><span>${label}</span>
+      <input type="range" min="${min}" max="${max}" value="${v}" oninput="setCfgSoft('${key}', Number(this.value)); this.nextElementSibling.textContent = this.value">
+      <b>${v}</b></div>`;
+  }
+  function fontSelect(key, label) {
+    const v = banner.config[key];
+    return `<div class="field"><label>${label}</label>
+      <select class="inp" onchange="setCfgSoft('${key}', this.value)">${FONTS.map(f => `<option value="${escapeAttr(f)}" ${f === v ? 'selected' : ''}>${escapeHtml(f)}</option>`).join('')}</select></div>`;
+  }
+  function collectionSelect(hint) {
+    const v = banner.cardCollection || '';
+    const known = collections.some(c => c.collectionId === v);
+    return `<div class="field"><label>Card collection for the member photo</label>
+      <select class="inp" onchange="banner.cardCollection = this.value; refreshPreview()">
+        <option value="">${banner.template === 'xmastree' ? 'Default (Merry Christmas photocard)' : '- choose -'}</option>
+        ${!known && v ? `<option value="${escapeAttr(v)}" selected>${escapeHtml(v)}</option>` : ''}
+        ${collections.map(c => `<option value="${escapeAttr(c.collectionId)}" ${c.collectionId === v ? 'selected' : ''}>${escapeHtml(c.name || c.collectionId)}</option>`).join('')}
+      </select>
+      <div class="hint">${hint}</div></div>`;
+  }
+
+  function customSections() {
+    const c = banner.config;
+    return `
+      <div class="sec-title"><i class="fa-solid fa-image"></i> Background</div>
+      ${imageField('bgImage', 'Background picture', 'ออกแบบใน Canva / Photoshop ขนาด <b>1320 x 662 px</b> — เว้นที่ตรงกรอบรูปเมมเบอร์ (กลาง) และช่องชื่อซ้าย/ขวาไว้ ถ้าจะให้ระบบใส่ตัวหนังสือให้')}
+      ${colorField('bgColor', 'Background colour 1', 'ใช้ตอนไม่มีรูปพื้นหลัง (ไล่สีจากมุมซ้ายบน)')}
+      ${colorField('bgColor2', 'Background colour 2', '')}
+      ${imageField('overlayImage', 'Decoration on top (PNG)', 'ไม่บังคับ — PNG พื้นใสขนาด 1320 x 662 วางทับรูปเมมเบอร์ (เช่น เกล็ดหิมะ ดอกไม้ ขอบลาย)')}
+
+      <div class="sec-title"><i class="fa-solid fa-user"></i> Member photo frame</div>
+      <div class="field">
+        <label>Shape</label>
+        <div class="seg">
+          ${[['rounded', 'Rounded'], ['rect', 'Square corners'], ['arch', 'Arch'], ['circle', 'Circle']].map(([k, l]) => `<button type="button" class="${c.frameShape === k ? 'active' : ''}" onclick="setCfg('frameShape', '${k}')">${l}</button>`).join('')}
+        </div>
+        ${rangeRow('frameX', 'Left', 0, 1300)}
+        ${rangeRow('frameY', 'Top', 0, 640)}
+        ${rangeRow('frameW', 'Width', 40, 1320)}
+        ${c.frameShape === 'circle' ? '' : rangeRow('frameH', 'Height', 40, 662)}
+        ${rangeRow('frameBorderWidth', 'Border', 0, 30)}
+        <div class="hint">หน่วยเป็น px ของป้ายขนาดเต็ม 1320 x 662 (ค่าเริ่มต้น: ซ้าย 410, บน 40, กว้าง 500, สูง 582)</div>
+      </div>
+      ${colorField('frameBorder', 'Frame border colour', '')}
+      ${colorField('frameGlow', 'Frame glow', 'แสงเรืองรอบกรอบ (None = เงาธรรมดา)', true)}
+      <div class="field">
+        <label>Photo from</label>
+        <div class="seg">
+          <button type="button" class="${c.photoSource !== 'card' ? 'active' : ''}" onclick="setCfg('photoSource', 'official')">Official website photo</button>
+          <button type="button" class="${c.photoSource === 'card' ? 'active' : ''}" onclick="setCfg('photoSource', 'card')">Card in a collection</button>
+        </div>
+        <div class="hint">Official = รูปล่าสุดจากเว็บ Official (ล็อกกับ Campaign ตอนเปิด) · Card = รูปการ์ดระดับ Normal ของเมมเบอร์ใน Collection ที่เลือก</div>
+      </div>
+      ${c.photoSource === 'card' ? collectionSelect('ต้องมีการ์ด Normal ชื่อเมมเบอร์ใน Collection นี้ (ไม่มี = ใช้รูปโปรไฟล์ในแอป)') : ''}
+
+      <div class="sec-title"><i class="fa-solid fa-font"></i> Text</div>
+      ${switchField('showTitle', 'Show "Champ / Birthday Campaign" (left)', 'ปิด ถ้าในรูปพื้นหลังมีชื่อ Campaign อยู่แล้ว')}
+      ${switchField('showName', 'Show member name + date (right)', '')}
+      ${fontSelect('titleFont', 'Title font')}
+      ${fontSelect('nameFont', 'Member name font')}
+      ${colorField('textColor', 'Text colour', '')}
+      ${colorField('accentColor', 'Month pill colour', 'ป้ายเดือน / HAPPY BIRTHDAY ใต้ชื่อ Campaign')}
+      ${colorField('glowColor', 'Text glow', 'แสงเรืองรอบตัวหนังสือ (None = เงาธรรมดา)', true)}
+      ${switchField('showLogos', 'Show BLM48 logos', 'โลโก้มุมป้าย (ไอคอนเค้กโผล่เฉพาะแบบ Birthday)')}`;
+  }
+
+  function genRows() {
+    const rows = Object.entries(banner.genOverrides || {});
+    return `
+      <div class="field">
+        <label>Different design for a generation (optional)</label>
+        ${rows.map(([g, t], i) => `
+          <div class="gen-row">
+            <input class="inp g-num" value="${escapeAttr(g)}" placeholder="Gen" onchange="renameGen(${i}, this.value)">
+            <select class="inp" onchange="setGenTpl(${i}, this.value)">${TEMPLATES.map(([k, l]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${l}</option>`).join('')}</select>
+            <button type="button" class="g-x" onclick="removeGen(${i})" aria-label="Remove"><i class="fa-solid fa-xmark"></i></button>
+          </div>`).join('')}
+        <button type="button" class="btn btn-ghost" onclick="addGen()"><i class="fa-solid fa-plus"></i> Add generation</button>
+        <div class="hint">เช่น รุ่น 5 ใช้ Ocean ส่วนรุ่นอื่นใช้แบบหลัก (แบบ Custom ใช้การตั้งค่าด้านล่างชุดเดียวกัน)</div>
+      </div>`;
+  }
+
+  function render() {
+    const b = banner;
+    document.getElementById('page-title').textContent = isNew ? 'New Month Banner' : `Banner ${b.yearMonth}`;
+    document.getElementById('page-content').innerHTML = `
+      <div class="pv-sticky">
+        <div class="pv-tabs">
+          <div class="seg">
+            <button type="button" class="${!pv.bday ? 'active' : ''}" onclick="setPv('bday', false); render()">Champ</button>
+            <button type="button" class="${pv.bday ? 'active' : ''}" onclick="setPv('bday', true); render()">Birthday</button>
+          </div>
+          <input class="inp" value="${escapeAttr(pv.name)}" placeholder="Member name" oninput="setPv('name', this.value)">
+          <input class="inp" style="width:80px" value="${escapeAttr(pv.gen)}" placeholder="Gen" oninput="setPv('gen', this.value.trim())">
+        </div>
+        <div class="banner-pv" id="banner-pv"></div>
+      </div>
+
+      <div class="sec-title"><i class="fa-regular fa-calendar"></i> Month</div>
+      <div class="field">
+        <input class="inp" type="month" value="${escapeAttr(b.yearMonth)}" ${isNew ? '' : 'readonly'} onchange="banner.yearMonth = this.value; refreshPreview()">
+        <div class="hint">ป้ายนี้ใช้กับ Champ / Birthday Campaign ทุกอันของเดือนนี้</div>
+      </div>
+
+      <div class="sec-title"><i class="fa-solid fa-swatchbook"></i> Design</div>
+      <div class="field">
+        <div class="seg">${TEMPLATES.map(([k, l]) => `<button type="button" class="${b.template === k ? 'active' : ''}" onclick="setTemplate('${k}')">${l}</button>`).join('')}</div>
+        <div class="hint">แบบสำเร็จรูป 4 แบบ หรือ Custom design = ใช้รูปพื้นหลังที่ออกแบบเอง + ตั้งกรอบรูป/ตัวหนังสือด้านล่าง</div>
+      </div>
+      ${b.template === 'xmastree' ? collectionSelect('รูปเมมเบอร์ในป้าย Christmas Tree มาจากการ์ด Normal ใน Collection นี้') : ''}
+      ${genRows()}
+      ${b.template === 'custom' || Object.values(b.genOverrides || {}).includes('custom') ? customSections() : ''}
+
+      <div class="actions">
+        <button type="button" class="btn btn-up save-btn" id="save-btn" onclick="save()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+        ${isNew ? '' : `<button type="button" class="btn btn-del" id="del-btn" onclick="del()"><i class="fa-solid fa-trash"></i> Delete</button>`}
+      </div>
+      <div class="msg" id="msg"></div>`;
+    refreshPreview();
+  }
+
+  function setTemplate(t) { banner.template = t; render(); }
+  function setCfg(k, v) { banner.config[k] = v; render(); }
+  function setCfgSoft(k, v) { banner.config[k] = v; refreshPreview(); }
+  function setColor(k, v) {
+    v = String(v || '').trim();
+    if (v && !v.startsWith('#')) v = '#' + v;
+    if (v && !isHex(v)) { toast('สีต้องเป็นแบบ #RRGGBB'); render(); return; }
+    banner.config[k] = v.toLowerCase();
+    const hex = document.getElementById('hex-' + k);
+    if (hex) hex.value = banner.config[k];
+    refreshPreview();
+  }
+  function genList() { return Object.entries(banner.genOverrides || {}); }
+  function setGenList(list) { banner.genOverrides = Object.fromEntries(list.filter(([g]) => g !== '')); }
+  function addGen() {
+    const list = genList();
+    let n = 1; while (list.some(([g]) => g === String(n))) n++;
+    list.push([String(n), 'ocean']); setGenList(list); render();
+  }
+  function removeGen(i) { const l = genList(); l.splice(i, 1); setGenList(l); render(); }
+  function renameGen(i, v) { const l = genList(); l[i][0] = String(v || '').trim(); setGenList(l); render(); }
+  function setGenTpl(i, v) { const l = genList(); l[i][1] = v; setGenList(l); render(); }
+
+  // ---------- รูป ----------
+  function pickImage(key) {
+    if (!/^\d{4}-\d{2}$/.test(banner.yearMonth || '')) { toast('เลือกเดือนก่อนอัปโหลดรูป'); return; }
+    pendingImage = key;
+    const inp = document.getElementById('file-input');
+    inp.value = '';
+    inp.click();
+  }
+  function shrinkPhoto(file, maxW) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.naturalWidth);
+        if (scale >= 1) return resolve(file);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => resolve(b || file), file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.92);
+      };
+      img.onerror = () => resolve(file);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  document.getElementById('file-input').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    const key = pendingImage;
+    if (!file || !key) return;
+    if (!file.type.startsWith('image/')) { toast('กรุณาเลือกไฟล์รูปภาพ'); return; }
+    if (file.size > 15 * 1024 * 1024) { toast('ไฟล์ใหญ่เกิน 15MB'); return; }
+    const btn = document.querySelector(`[data-img="${key}"]`);
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...'; }
+    try {
+      // ป้ายแสดงใหญ่สุดราว 2 เท่าของ 1320 บนจอความละเอียดสูง -> เก็บกว้างไม่เกิน 2640
+      const blob = await shrinkPhoto(file, 2640);
+      const url = await blm48UploadImageToBucket('app-assets', `banner-${banner.yearMonth}-${key}`, blob);
+      banner.config[key] = url;
+      toast('อัปโหลดแล้ว — กด Save เพื่อบันทึก');
+    } catch (err) {
+      console.error('upload error', err);
+      toast('อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง');
+    }
+    render();
+  });
+
+  // ---------- บันทึก / ลบ ----------
+  function usesCustom() { return banner.template === 'custom' || Object.values(banner.genOverrides || {}).includes('custom'); }
+  function cleanConfig() {
+    if (!usesCustom()) return {};
+    const c = JSON.parse(JSON.stringify(banner.config));
+    Object.keys(c).forEach(k => { if (c[k] === '' || c[k] == null) delete c[k]; });
+    return c;
+  }
+  function clearUserCache() { try { localStorage.removeItem('blm48_campaign_banners_v1'); } catch (e) {} }
+  async function save() {
+    if (saving) return;
+    const msg = document.getElementById('msg');
+    msg.textContent = '';
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(banner.yearMonth || '')) { msg.textContent = 'กรุณาเลือกเดือน'; return; }
+    if (Object.keys(banner.genOverrides || {}).some(g => !g)) { msg.textContent = 'ใส่เลขรุ่นให้ครบ'; return; }
+    saving = true;
+    const btn = document.getElementById('save-btn');
+    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    const card = (banner.template === 'xmastree' || (usesCustom() && banner.config.photoSource === 'card')) ? (banner.cardCollection || '') : '';
+    const res = await blm48AdminSaveCampaignBanner(user.username, {
+      yearMonth: banner.yearMonth, template: banner.template, genOverrides: banner.genOverrides || {},
+      cardCollection: card, config: cleanConfig(), isNew: isNew
+    });
+    saving = false;
+    if (!res || res.status !== 'success') {
+      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save';
+      msg.textContent = (res && res.message) || 'บันทึกไม่สำเร็จ';
+      return;
+    }
+    clearUserCache();
+    if (isNew) {
+      isNew = false;
+      history.replaceState(null, '', 'admin_campaign_banner_edit?ym=' + encodeURIComponent(banner.yearMonth));
+    }
+    toast('บันทึกแล้ว');
+    render();
+  }
+  let delArmed = false;
+  async function del() {
+    const btn = document.getElementById('del-btn');
+    if (!delArmed) {
+      delArmed = true;
+      btn.classList.add('confirm');
+      btn.innerHTML = '<i class="fa-solid fa-trash"></i> Tap again to delete';
+      setTimeout(() => { delArmed = false; if (btn.isConnected) { btn.classList.remove('confirm'); btn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete'; } }, 4000);
+      return;
+    }
+    btn.disabled = true;
+    const res = await blm48AdminDeleteCampaignBanner(user.username, banner.yearMonth);
+    if (!res || res.status !== 'success') { toast((res && res.message) || 'ลบไม่สำเร็จ'); btn.disabled = false; return; }
+    clearUserCache();
+    window.location.href = 'admin_app_themes';
+  }
+
+  async function load() {
+    const ym = new URLSearchParams(location.search).get('ym');
+    banner = { yearMonth: nextMonth(), template: 'custom', genOverrides: {}, cardCollection: '', config: Object.assign({}, DEFAULT_CONFIG) };
+    const [res, cols] = await Promise.all([
+      blm48AdminListAppThemes(user.username),
+      blm48AdminListCollections(user.username)
+    ]);
+    if (!res || res.status !== 'success') {
+      document.getElementById('page-content').innerHTML = `<div class="loading-state">${escapeHtml((res && res.message) || 'โหลดไม่สำเร็จ')}</div>`;
+      return;
+    }
+    collections = (cols && cols.status === 'success' && cols.data) || [];
+    const taken = (res.banners || []).map(b => b.yearMonth);
+    if (ym) {
+      const row = (res.banners || []).find(b => b.yearMonth === ym);
+      if (!row) { document.getElementById('page-content').innerHTML = '<div class="loading-state">ไม่พบป้ายของเดือนนี้</div>'; return; }
+      isNew = false;
+      banner = { yearMonth: row.yearMonth, template: row.template, genOverrides: row.genOverrides || {},
+        cardCollection: row.cardCollection || '', config: Object.assign({}, DEFAULT_CONFIG, row.config || {}) };
+    } else {
+      // เดือนใหม่: เริ่มที่เดือนถัดไปที่ยังไม่ได้ตั้ง
+      let [y, m] = banner.yearMonth.split('-').map(Number);
+      while (taken.includes(`${y}-${String(m).padStart(2, '0')}`)) { m++; if (m > 12) { m = 1; y++; } }
+      banner.yearMonth = `${y}-${String(m).padStart(2, '0')}`;
+    }
+    render();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    user = getUserSession();
+    if (!user) { window.location.href = 'login'; return; }
+    if (!(user.is_admin === true || (user.role && ['admin', 'ceo'].includes(user.role.toLowerCase())))) {
+      document.getElementById('access-denied').style.display = 'block';
+      return;
+    }
+    document.getElementById('page-content').style.display = 'block';
+    load();
+  });
+</script>
+</body>
+</html>

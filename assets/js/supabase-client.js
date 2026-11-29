@@ -132,6 +132,22 @@ function blm48AdminSetMemberBdayAdjust(adminUsername, memberId, adjust) {
 function blm48AdminDeleteTheaterEvent(adminUsername, eventId) {
   return blm48Rpc('admin_delete_theater_event', { p_admin_username: adminUsername, p_event_id: eventId });
 }
+// ธีมแอป + ป้าย Campaign ต่อเดือน (หน้า admin_app_themes / admin_app_theme_edit / admin_campaign_banner_edit)
+function blm48AdminListAppThemes(adminUsername) {
+  return blm48Rpc('admin_list_app_themes', { p_admin_username: adminUsername });
+}
+function blm48AdminSaveAppTheme(adminUsername, theme) {
+  return blm48Rpc('admin_save_app_theme', { p_admin_username: adminUsername, p_theme: theme });
+}
+function blm48AdminDeleteAppTheme(adminUsername, id) {
+  return blm48Rpc('admin_delete_app_theme', { p_admin_username: adminUsername, p_id: id });
+}
+function blm48AdminSaveCampaignBanner(adminUsername, banner) {
+  return blm48Rpc('admin_save_campaign_banner', { p_admin_username: adminUsername, p_banner: banner });
+}
+function blm48AdminDeleteCampaignBanner(adminUsername, yearMonth) {
+  return blm48Rpc('admin_delete_campaign_banner', { p_admin_username: adminUsername, p_year_month: yearMonth });
+}
 function blm48AdminListPreorderOrders(adminUsername, statusFilter) {
   return blm48Rpc('admin_list_preorder_orders', { p_admin_username: adminUsername, p_status_filter: statusFilter || null });
 }
