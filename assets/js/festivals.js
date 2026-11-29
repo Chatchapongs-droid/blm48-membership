@@ -44,7 +44,26 @@
       barColor: '#145236',
       tabBarEverywhere: true, // แถบเมนูล่างหิมะกระดาษ + ผ้าเขียว ทุกหน้าที่มีแถบเมนูล่าง
       sparkles: true,         // ประกายเกล็ดหิมะวิบวับอยู่กับที่
-      // ไอคอนพื้นหลังหลังการ์ดอันดับ: ไม่สลับไอคอน -> festivals.css ซ่อนไอคอนเดิมแล้วใช้รูปสติกเกอร์คริสต์มาส (theme-christmas-ranking-stickers.png) แทน
+      // ไอคอนพื้นหลังหลังการ์ดอันดับ = ชิ้นสติกเกอร์ที่ตัดแยกจากรูปตัวอย่างของผู้ใช้ (ไฟล์เดียวกับป้าย Campaign Christmas Tree)
+      // ถุงเท้า ม้าโยก ขนมปังขิง ลูกกวาด เกล็ดหิมะ ดาว — วางกระจายตามจุดเดิม 15 จุด (เรียงตามลำดับไอคอน d1-1 ... d5-3)
+      decorImageDir: 'assets/img/campaign-banner/xmas-tree/',
+      decorImages: [
+        ['1966673941835e4272777e342c546a2d', 30], // ถุงเท้า
+        ['59440a93d6fcb051386a9bbb16ff1dc0', 16],
+        ['e3c8705c42025f23ae9d13180ef0d9ad', 16],
+        ['6eb479ebf503f31cc350920e5c738b7f', 42], // ม้าโยก
+        ['aa8ed3b13a45c1182299ebf569ce146b', 12],
+        ['470f0313848cba355bf7d7544eed5941', 24], // ลูกกวาด
+        ['6ee65f41eccc8a32105736ac48c03372', 16],
+        ['103869f925ebff9adcd9650a157d9106', 32], // ขนมปังขิง
+        ['39f6d3f3933c4ef94d67f15ce4ab6290', 12],
+        ['5f48a4c772c2a5b3a4239f849390e1f9', 16],
+        ['470f0313848cba355bf7d7544eed5941', 22], // ลูกกวาด
+        ['61cf9d6ec7e11906b04b81f25f64e7f9', 14],
+        ['475f66745ac8d501fe2a4ea2fe265f40', 12],
+        ['db324fec341d9c0f7d0cfd628cfe4760', 14],
+        ['103869f925ebff9adcd9650a157d9106', 26]  // ขนมปังขิง
+      ]
     },
     {
       // ธีม "Magic Hour" ดำ-แดง (ห้องโถงโกธิก พระจันทร์สีเลือด เทียน กลีบกุหลาบ)
@@ -214,6 +233,16 @@
   };
 
   function swapDecorIcons() {
+    // แบบรูปสติกเกอร์ (festival.decorImages): ไอคอนลำดับที่ n ในกล่องได้รูปที่ n [ไฟล์, ขนาด px] — ตำแหน่ง/องศาเดิมของคลาส dX-Y ยังอยู่
+    if (festival.decorImages) {
+      document.querySelectorAll('.bg-decorations .decor-item').forEach(function (icon, i) {
+        const img = festival.decorImages[i % festival.decorImages.length];
+        icon.className = icon.className.replace(/\bfa-[\w-]+\b/g, '').trim() + ' fx-decor-img';
+        icon.style.width = img[1] + 'px';
+        icon.innerHTML = '<img src="' + festival.decorImageDir + img[0] + '.png" alt="" draggable="false">';
+      });
+      return;
+    }
     // แบบภาพวาด SVG: ถอดคลาส Font Awesome ออก แล้วใส่ภาพแทน (คลาส dX-Y ตำแหน่ง/องศาเดิมยังอยู่)
     const svgs = festival.decorSvgs || {};
     document.querySelectorAll('.bg-decorations .decor-item').forEach(function (icon) {
