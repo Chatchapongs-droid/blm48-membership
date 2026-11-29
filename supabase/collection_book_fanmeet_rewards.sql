@@ -345,3 +345,52 @@ $$;
 grant execute on function public.admin_get_collection_set_rewards(text) to anon, authenticated;
 grant execute on function public.admin_save_collection_set_reward(text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_collection_set_reward(text, bigint) to anon, authenticated;
+
+-- 2026-11-29 (migration collection_set_rewards_auto_setup) new sets get default goals automatically.
+-- Default = 25/50/75/100% paying ceil(required x 1/4, 1/2, 3/4, 1) Tokens (same as the 11 sets set up by hand that day).
+-- collection_set_reward_auto tracks handled sets, so goals an admin deletes are not re-created.
+-- pg_cron 'auto-collection-set-rewards' runs it every 5 minutes; a set is picked up once it shows in the album.
+create table if not exists public.collection_set_reward_auto (
+  set_key text primary key,
+  goals_added int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table public.collection_set_reward_auto enable row level security;
+grant all on public.collection_set_reward_auto to service_role;
+
+insert into public.collection_set_reward_auto (set_key, goals_added)
+select set_key, 0 from public.collection_set_rewards group by set_key
+on conflict do nothing;
+
+create or replace function public.auto_setup_collection_set_rewards() returns int
+language plpgsql security definer set search_path to 'public' as $$
+declare
+  s jsonb;
+  v_key text;
+  v_req int;
+  v_added int;
+  v_total int := 0;
+begin
+  for s in select x from jsonb_array_elements(public.get_collection_album('')) x loop
+    v_key := s->>'key';
+    v_req := coalesce((s->>'required')::int, 0);
+    continue when v_key is null or v_req <= 0;
+    continue when exists (select 1 from public.collection_set_reward_auto a where a.set_key = v_key);
+    v_added := 0;
+    if not exists (select 1 from public.collection_set_rewards r where r.set_key = v_key) then
+      insert into public.collection_set_rewards (set_key, milestone_pct, rewards, created_by)
+      select v_key, t.pct, jsonb_build_array(jsonb_build_object('kind','token','amount', ceil(v_req * t.f)::int)), 'auto'
+      from (values (25, 0.25), (50, 0.5), (75, 0.75), (100, 1.0)) t(pct, f)
+      on conflict (set_key, milestone_pct) do nothing;
+      get diagnostics v_added = row_count;
+    end if;
+    insert into public.collection_set_reward_auto (set_key, goals_added) values (v_key, v_added);
+    v_total := v_total + v_added;
+  end loop;
+  return v_total;
+end;
+$$;
+revoke execute on function public.auto_setup_collection_set_rewards() from public, anon, authenticated;
+
+select cron.unschedule(jobid) from cron.job where jobname = 'auto-collection-set-rewards';
+select cron.schedule('auto-collection-set-rewards', '3-58/5 * * * *', 'select public.auto_setup_collection_set_rewards();');
