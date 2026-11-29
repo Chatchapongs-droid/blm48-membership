@@ -35,6 +35,24 @@
   // ---------------------------------------------------------------------
   const FESTIVALS = [
     {
+      // ธีม "Christmas" ลายเสื้อไหมพรมแดง (ต้นคริสต์มาส ลูกกวาดไม้เท้า ขนมปังขิง โบว์ เกล็ดหิมะ) ตามภาพตัวอย่างที่ผู้ใช้ส่งมา
+      // ไม่มีอิโมจิ ไม่มีของร่วงจากด้านบน
+      // เปิดใช้ 1-31 ธ.ค. 2026 (เวลาเครื่องผู้ใช้) ตามคำขอ — อยู่บนสุดของรายการเลยชนะ Magic Hour ที่ยังไม่มีวันจบ
+      // 1 ม.ค. 2027 จะกลับไปเป็น Magic Hour เอง (ถ้ายังไม่ได้ตั้งวันจบให้ Magic Hour)
+      id: 'christmas', name: 'Christmas',
+      window: y => [dayNum(2026, 12, 1), dayNum(2026, 12, 31)],
+      barColor: '#b3171f',
+      tabBarEverywhere: true, // แถบเมนูล่างคลื่นแดง-ครีม ทุกหน้าที่มีแถบเมนูล่าง
+      sparkles: true,         // ประกายเกล็ดหิมะวิบวับอยู่กับที่
+      decorSvgs: {
+        'fa-crown': 'xmastree',                // ต้นคริสต์มาสมีดาว
+        'fa-heart': 'gingerbread',             // ขนมปังขิง
+        'fa-star': 'xmasbow',                  // โบว์แดงขอบครีม
+        'fa-music': 'candycane',               // ลูกกวาดไม้เท้า
+        'fa-wand-magic-sparkles': 'snowflake'  // เกล็ดหิมะ
+      }
+    },
+    {
       // ธีม "Magic Hour" ดำ-แดง (ห้องโถงโกธิก พระจันทร์สีเลือด เทียน กลีบกุหลาบ)
       // เริ่ม 1 พ.ย. 2026 เวลา 00:00 (เวลาเครื่องผู้ใช้) ยังไม่กำหนดวันจบ -> ปลายไว้ไกลๆ จนกว่าจะได้วันจบจริง
       id: 'magichour', name: 'Magic Hour',
@@ -198,7 +216,47 @@
       + '<circle cx="9.1" cy="10.2" r="2.7" fill="#f4e9d8"/><circle cx="14.9" cy="10.2" r="2.7" fill="#f4e9d8"/>'
       + '<circle cx="9.1" cy="10.3" r="1.4" fill="#d4a24c"/><circle cx="14.9" cy="10.3" r="1.4" fill="#d4a24c"/>'
       + '<circle cx="9.1" cy="10.3" r=".7" fill="#1a0a0d"/><circle cx="14.9" cy="10.3" r=".7" fill="#1a0a0d"/>'
-      + '<path d="M12 11.6l-1 1.6h2z" fill="#d4a24c"/></svg>'
+      + '<path d="M12 11.6l-1 1.6h2z" fill="#d4a24c"/></svg>',
+    // ---- ธีม Christmas ----
+    xmastree: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M12 3.6l4 5.4h-2.2l4 5h-2.3l4.3 5.2H4.2L8.5 14H6.2l4-5H8z" fill="#1f7a4d"/>'
+      + '<rect x="10.8" y="19.2" width="2.4" height="2.8" rx=".4" fill="#7a4a2a"/>'
+      + '<path d="M12 .8l.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8L9.4 2.7l1.8-.2z" fill="#ffc94a"/>'
+      + '<circle cx="10.4" cy="10.6" r=".9" fill="#e53935"/><circle cx="13.8" cy="12.4" r=".9" fill="#ffc94a"/>'
+      + '<circle cx="9.2" cy="16.6" r=".9" fill="#ffc94a"/><circle cx="14.6" cy="17" r=".9" fill="#e53935"/>'
+      + '<circle cx="12" cy="15" r=".8" fill="#8fd0ff"/></svg>',
+    gift: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="3.5" y="9.5" width="17" height="11.5" rx="1.4" fill="#d32f2f"/>'
+      + '<rect x="2.5" y="7" width="19" height="4" rx="1.1" fill="#e53935"/>'
+      + '<rect x="10.6" y="7" width="2.8" height="14" fill="#ffc94a"/>'
+      + '<path d="M12 7C10.4 4.2 6.6 3.6 6.8 5.8 7 7.4 10 7.4 12 7zM12 7c1.6-2.8 5.4-3.4 5.2-1.2C17 7.4 14 7.4 12 7z" fill="#ffc94a" stroke="#e0a82e" stroke-width=".5"/></svg>',
+    bauble: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fxBauble" cx=".35" cy=".35" r=".75">'
+      + '<stop offset="0" stop-color="#ff8a80"/><stop offset=".6" stop-color="#d32f2f"/><stop offset="1" stop-color="#9a1b1b"/></radialGradient></defs>'
+      + '<path d="M12 2.2v3" stroke="#c9a24a" stroke-width="1" stroke-linecap="round"/>'
+      + '<rect x="9.8" y="4.6" width="4.4" height="2.6" rx=".6" fill="#e0b24f"/>'
+      + '<circle cx="12" cy="14" r="7.4" fill="url(#fxBauble)"/>'
+      + '<path d="M5.2 12.4c2.2 1.4 4.4 1.4 6.8 0s4.6-1.4 6.8 0" stroke="#ffd36b" stroke-width="1" fill="none"/>'
+      + '<ellipse cx="9.4" cy="11" rx="1.6" ry="1" fill="#fff" opacity=".7" transform="rotate(-30 9.4 11)"/></svg>',
+    candycane: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M9 21.5V8.2a4 4 0 0 1 8 0v1.4" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" fill="none"/>'
+      + '<path d="M9 21.5V8.2a4 4 0 0 1 8 0v1.4" stroke="#e53935" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="2.2 2.2" fill="none"/>'
+      + '<path d="M9 21.5V8.2a4 4 0 0 1 8 0v1.4" stroke="#d9c8c8" stroke-width=".4" fill="none" opacity=".6"/></svg>',
+    gingerbread: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g stroke="#c4895a" stroke-width="3.6" stroke-linecap="round">'
+      + '<path d="M5 12h14M9.5 15.5L8 21M14.5 15.5L16 21"/></g>'
+      + '<rect x="8.6" y="10" width="6.8" height="7.4" rx="2.6" fill="#c4895a"/><circle cx="12" cy="6.4" r="3.9" fill="#c4895a"/>'
+      + '<circle cx="10.7" cy="5.8" r=".6" fill="#3b2418"/><circle cx="13.3" cy="5.8" r=".6" fill="#3b2418"/>'
+      + '<path d="M10.5 7.6q1.5 1.2 3 0" stroke="#fff" stroke-width=".6" fill="none" stroke-linecap="round"/>'
+      + '<path d="M12 10.6l-2.2-1.3v2.6zM12 10.6l2.2-1.3v2.6z" fill="#d42a2a"/>'
+      + '<circle cx="12" cy="13.2" r=".6" fill="#3b2418"/><circle cx="12" cy="15.3" r=".6" fill="#3b2418"/></svg>',
+    xmasbow: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M11 12.5l-3.4 8.5 2.2-1.2 1.4 1.8 1.4-8.6zM13 12.5l3.4 8.5-2.2-1.2-1.4 1.8-1.4-8.6z" fill="#d42a2a" stroke="#f6ead8" stroke-width=".7" stroke-linejoin="round"/>'
+      + '<path d="M12 11.5C9.6 7 3.2 5.6 3.2 9.6c0 3.2 4.4 3.6 8.8 1.9zM12 11.5c2.4-4.5 8.8-5.9 8.8-1.9 0 3.2-4.4 3.6-8.8 1.9z" fill="#d42a2a" stroke="#f6ead8" stroke-width=".8"/>'
+      + '<circle cx="12" cy="11.4" r="1.9" fill="#c11f26" stroke="#f6ead8" stroke-width=".7"/></svg>',
+    snowflake: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g stroke="#8fc8ea" stroke-width="1.3" stroke-linecap="round" fill="none">'
+      + [0, 60, 120].map(function (a) {
+        return '<g transform="rotate(' + a + ' 12 12)"><path d="M12 2.5v19"/><path d="M9.6 4.6L12 6.8l2.4-2.2M9.6 19.4L12 17.2l2.4 2.2"/></g>';
+      }).join('')
+      + '</g><circle cx="12" cy="12" r="1.4" fill="#d6eefc"/></svg>'
   };
 
   function swapDecorIcons() {

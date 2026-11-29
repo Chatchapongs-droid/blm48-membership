@@ -100,6 +100,11 @@
       --home-curve-fill: #12070a url("assets/images/theme-magichour-home.webp") center top / 100% auto no-repeat;
       --home-curve-band: #4a0b14;
     }
+    /* 🎄 ธีม Christmas: โค้งเป็นรูปลายเสื้อไหมพรมแดง (theme-christmas-home.webp ที่ผู้ใช้ให้มา) กว้างเต็มจอ + แถบครีมใต้โค้ง */
+    html.theme-christmas body.glass-mesh-bg {
+      --home-curve-fill: #b3171f url("assets/images/theme-christmas-home.webp") center top / 100% auto no-repeat;
+      --home-curve-band: #f6ead8;
+    }
     body::before {
       content: "";
       position: fixed;
@@ -431,7 +436,9 @@ html.theme-festival body .navbar .nav-icon {
 }
 /* 🌹 ธีม Magic Hour: ส่วนหัวเป็นรูปโทนมืด -> ตัวอักษร/ไอคอนบน navbar เป็นสีขาว (ต้องอยู่หลังกฎสีเข้มด้านบน) */
 html.theme-magichour body .navbar :is(.logo-text, .brand),
-html.theme-magichour body .navbar .nav-icon {
+html.theme-magichour body .navbar .nav-icon,
+html.theme-christmas body .navbar :is(.logo-text, .brand),
+html.theme-christmas body .navbar .nav-icon {
   color: #ffffff !important;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45) !important;
 }
