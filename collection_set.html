@@ -122,6 +122,44 @@
         .state-box { grid-column: 1 / -1; text-align: center; color: #707070; font-size: 13.5px; padding: 56px 20px; }
         .state-box i { font-size: 30px; color: #d5d5d5; display: block; margin-bottom: 12px; }
 
+        .ssr-chip {
+            display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 3px 9px; border-radius: 99px;
+            background: #fbf3dc; color: #8a6510; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+        }
+
+        /* รางวัลสะสมตามเป้า */
+        .rw-sec { padding: 16px 0 4px; border-bottom: 1px solid var(--line); }
+        .rw-sec-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .rw-sec-title i { color: var(--gold); }
+        .rw-ms { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid #ececec; border-radius: 14px; margin-bottom: 10px; }
+        .rw-ms.is-ready { border-color: var(--gold); background: #fffbef; }
+        .rw-ms.is-claimed { background: #fafafa; }
+        .rw-ms-goal {
+            width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; background: #f4f4f6; font-weight: 700; line-height: 1.1;
+        }
+        .rw-ms-goal b { font-size: 15px; font-variant-numeric: tabular-nums; }
+        .rw-ms-goal small { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+        .rw-ms.is-ready .rw-ms-goal { background: var(--gold); color: #fff; }
+        .rw-ms.is-ready .rw-ms-goal small { color: #fff; }
+        .rw-ms-body { flex: 1; min-width: 0; }
+        .rw-ms-need { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+        .rw-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .rw-item {
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border-radius: 10px;
+            background: #f6f6f8; font-size: 12.5px; font-weight: 600; max-width: 100%;
+        }
+        .rw-item img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+        .rw-item i { width: 26px; text-align: center; }
+        .rw-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rw-btn {
+            flex-shrink: 0; border: none; border-radius: 12px; padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 700;
+            background: #222; color: #fff; cursor: pointer;
+        }
+        .rw-btn:disabled { background: #e6e6e6; color: #8a8a8a; cursor: default; }
+        .rw-btn.is-done { background: none; color: #3a9a5b; padding: 9px 4px; }
+        .rw-err { display: none; color: #d33; font-size: 12.5px; font-weight: 600; margin: 0 0 10px; }
+
         .get-more {
             display: flex; align-items: center; justify-content: center; gap: 8px; margin: 26px auto 0; max-width: 360px;
             padding: 13px 18px; border-radius: 14px; background: #222; color: #fff; text-decoration: none;
@@ -148,8 +186,15 @@
                     <div class="bar"><span id="head-bar" style="width:0"></span></div>
                     <span class="set-head-count" id="head-count"></span>
                 </div>
+                <span class="ssr-chip" id="head-ssr" style="display:none"></span>
                 <div class="done-banner"><i class="fa-solid fa-crown"></i>Set complete</div>
             </div>
+        </div>
+
+        <div class="rw-sec" id="rw-sec" style="display:none">
+            <div class="rw-sec-title"><i class="fa-solid fa-gift"></i>Collection Rewards</div>
+            <div class="rw-err" id="rw-err"></div>
+            <div id="rw-list"></div>
         </div>
 
         <div class="filter-row" id="filter-row"></div>
@@ -168,22 +213,85 @@
 
     function pad(n, total) { return String(n).padStart(String(total).length < 3 ? 3 : String(total).length, '0'); }
 
+    // ครบชุด = ครบทุกช่องปกติ (SSR / Lucky Draw เป็นโบนัส ไม่บังคับ)
+    function reqTotal() { return set.required != null ? set.required : set.total; }
+    function reqOwned() { return set.ownedRequired != null ? set.ownedRequired : set.owned; }
+    function isDone() { return reqTotal() > 0 && reqOwned() >= reqTotal(); }
+
     function renderHead() {
         const head = document.getElementById('set-head');
         head.style.display = '';
         head.style.setProperty('--group-color', GROUP_COLOR[set.group] || GROUP_COLOR.BLM48);
-        const done = set.total && set.owned >= set.total;
+        const done = isDone();
         head.classList.toggle('is-done', !!done);
         document.getElementById('head-cover').innerHTML = set.cover
             ? `<img src="${escapeAttr(set.cover)}" alt="" onerror="this.remove()">`
             : '<i class="fa-solid fa-layer-group" style="color:#ccc;font-size:24px"></i>';
         document.getElementById('head-cat').textContent = ((set.group === 'Both' ? 'BLM48 + NPT48' : set.group) + ' · ' + String(set.category || '').replace(/^(BLM48|NPT48)\s+/, '')).toUpperCase();
         document.getElementById('head-name').textContent = set.name;
-        document.getElementById('head-bar').style.width = (set.total ? Math.floor(set.owned * 100 / set.total) : 0) + '%';
-        document.getElementById('head-count').innerHTML = `${set.owned}<small>/${set.total}</small>`;
+        document.getElementById('head-bar').style.width = (reqTotal() ? Math.floor(reqOwned() * 100 / reqTotal()) : 0) + '%';
+        document.getElementById('head-count').innerHTML = `${reqOwned()}<small>/${reqTotal()}</small>`;
+        const ssrEl = document.getElementById('head-ssr');
+        if (set.ssrTotal > 0) {
+            ssrEl.style.display = '';
+            ssrEl.innerHTML = `<i class="fa-solid fa-star"></i>SSR Bonus ${set.ssrOwned}/${set.ssrTotal}`;
+        }
         document.title = 'BLM48 Membership | ' + set.name;
         // ชุดที่ยังเปิดขายและยังไม่ครบ: มีปุ่มไปสะสมเพิ่ม 
         document.getElementById('get-more').style.display = set.isOpen && !done ? '' : 'none';
+    }
+
+    // รางวัลสะสมเป็น Token เท่านั้น (fa-coins = เหรียญ Token ทั้งเว็บ)
+    function rewardItemHtml(r) {
+        if (r.kind === 'token') return `<span class="rw-item"><i class="fas fa-coins"></i><span>${Number(r.amount).toLocaleString()} Tokens</span></span>`;
+        if (r.kind === 'cookie') return `<span class="rw-item"><i class="fa-solid fa-cookie-bite" style="color:#d2691e"></i><span>${Number(r.amount).toLocaleString()} Cookies</span></span>`;
+        if (r.kind === 'ge_token') return `<span class="rw-item"><i class="fa-solid fa-gem" style="color:#7a6cf0"></i><span>${Number(r.amount).toLocaleString()} GE Token</span></span>`;
+        return `<span class="rw-item">${r.imageUrl ? `<img src="${escapeAttr(r.imageUrl)}" alt="" onerror="this.remove()">` : '<i class="fa-solid fa-gift" style="color:#f0a73a"></i>'}<span>${escapeHtml(r.label || 'Item')}</span></span>`;
+    }
+
+    function renderRewards() {
+        const list = set.rewards || [];
+        const sec = document.getElementById('rw-sec');
+        sec.style.display = list.length ? '' : 'none';
+        if (!list.length) return;
+        const have = reqOwned();
+        document.getElementById('rw-list').innerHTML = list.map(m => {
+            const ready = m.claimable && !m.claimed;
+            const btn = m.claimed
+                ? '<button type="button" class="rw-btn is-done" disabled><i class="fa-solid fa-check"></i> Claimed</button>'
+                : `<button type="button" class="rw-btn" id="rw-btn-${m.id}" ${ready ? '' : 'disabled'} onclick="claimReward(${m.id})">Claim</button>`;
+            return `<div class="rw-ms${ready ? ' is-ready' : ''}${m.claimed ? ' is-claimed' : ''}">
+                <div class="rw-ms-goal"><b>${m.pct}%</b><small>${m.pct >= 100 ? 'Complete' : 'Goal'}</small></div>
+                <div class="rw-ms-body">
+                    <div class="rw-ms-need">Collect ${Math.min(have, m.need)}/${m.need}</div>
+                    <div class="rw-list">${(m.rewards || []).map(rewardItemHtml).join('')}</div>
+                </div>
+                ${btn}
+            </div>`;
+        }).join('');
+    }
+
+    let claiming = false;
+    async function claimReward(id) {
+        if (claiming) return;
+        claiming = true;
+        const user = getUserSession();
+        const btn = document.getElementById('rw-btn-' + id);
+        const err = document.getElementById('rw-err');
+        err.style.display = 'none';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
+        const res = await blm48ClaimCollectionSetReward(user.username, id);
+        claiming = false;
+        if (res && res.status === 'success') {
+            if (res.wallet) { Object.assign(user, { token: res.wallet.token, cookie: res.wallet.cookie, ge_token: res.wallet.geToken }); saveUserSession(user); }
+            const m = (set.rewards || []).find(x => x.id === id);
+            if (m) { m.claimed = true; m.claimable = false; }
+            renderRewards();
+            return;
+        }
+        if (btn) { btn.disabled = false; btn.textContent = 'Claim'; }
+        err.textContent = (res && res.message) || 'ทำรายการไม่สำเร็จค่ะ';
+        err.style.display = 'block';
     }
 
     function renderFilters() {
@@ -246,6 +354,7 @@
                 return;
             }
             renderHead();
+            renderRewards();
             renderFilters();
             renderBinder();
         } catch (err) {

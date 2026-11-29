@@ -102,6 +102,7 @@
         .set-tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 8px; background: #f2f2f5; color: #666; }
         .set-tag.is-open { background: #e9f8ef; color: #2f9e5b; }
         .set-tag.is-done { background: #fbf3dc; color: #a07a1c; }
+        .set-tag.is-reward { background: #222; color: #fff; }
         .set-progress { display: flex; align-items: center; gap: 10px; }
         .bar { flex: 1; height: 7px; border-radius: 99px; background: #efefef; overflow: hidden; }
         .bar > span { display: block; height: 100%; border-radius: 99px; background: var(--group-color); }
@@ -169,6 +170,11 @@
     function inGroup(s, g) { return s.group === g || s.group === 'Both'; } // Both = ขึ้นทั้งสองวง
     function setsOfGroup() { return album.filter(s => inGroup(s, currentGroup)); }
     function pct(o, t) { return t ? Math.floor(o * 100 / t) : 0; }
+    // ครบชุด = ครบทุกช่องปกติ (SSR / Lucky Draw เป็นโบนัส ไม่บังคับ)
+    function reqT(s) { return s.required != null ? s.required : s.total; }
+    function reqO(s) { return s.ownedRequired != null ? s.ownedRequired : s.owned; }
+    function isDone(s) { return reqT(s) > 0 && reqO(s) >= reqT(s); }
+    function hasClaimable(s) { return (s.rewards || []).some(r => r.claimable && !r.claimed); }
 
     function renderTabs() {
         document.getElementById('group-tabs').innerHTML = GROUPS.map(g =>
@@ -186,7 +192,7 @@
         const sets = setsOfGroup();
         const total = sets.reduce((a, s) => a + s.total, 0);
         const owned = sets.reduce((a, s) => a + s.owned, 0);
-        const done = sets.filter(s => s.total && s.owned >= s.total).length;
+        const done = sets.filter(isDone).length;
         const p = pct(owned, total);
         const color = groupColor(currentGroup);
         document.querySelector('.cb-hero').style.setProperty('--group-color', color);
@@ -200,9 +206,9 @@
     function renderList() {
         const list = document.getElementById('set-list');
         let sets = setsOfGroup().slice();
-        if (currentSort === 'progress') sets = sets.filter(s => s.owned < s.total).sort((a, b) => (b.owned / b.total) - (a.owned / a.total));
-        if (currentSort === 'missing') sets = sets.filter(s => s.owned < s.total);
-        if (currentSort === 'done') sets = sets.filter(s => s.total && s.owned >= s.total);
+        if (currentSort === 'progress') sets = sets.filter(s => !isDone(s)).sort((a, b) => (reqO(b) / reqT(b)) - (reqO(a) / reqT(a)));
+        if (currentSort === 'missing') sets = sets.filter(s => !isDone(s));
+        if (currentSort === 'done') sets = sets.filter(isDone);
 
         if (!sets.length) {
             const msg = currentSort === 'done' ? 'No complete sets yet'
@@ -213,8 +219,8 @@
 
         const color = groupColor(currentGroup);
         list.innerHTML = sets.map(s => {
-            const done = s.total && s.owned >= s.total;
-            const p = pct(s.owned, s.total);
+            const done = isDone(s);
+            const p = pct(reqO(s), reqT(s));
             return `
             <a class="set-card${done ? ' is-done' : ''}" style="--group-color:${color}" href="collection_set?id=${encodeURIComponent(s.key)}">
                 <div class="set-cover">${s.cover
@@ -226,10 +232,11 @@
                         <span class="set-tag">${escapeHtml(categoryLabel(s.category))}</span>
                         ${s.isOpen ? '<span class="set-tag is-open">On Sale</span>' : ''}
                         ${done ? '<span class="set-tag is-done"><i class="fa-solid fa-crown"></i> Complete</span>' : ''}
+                        ${hasClaimable(s) ? '<span class="set-tag is-reward"><i class="fa-solid fa-gift"></i> Reward</span>' : ''}
                     </div>
                     <div class="set-progress">
                         <div class="bar"><span style="width:${p}%"></span></div>
-                        <span class="set-count">${s.owned}<small>/${s.total}</small></span>
+                        <span class="set-count">${reqO(s)}<small>/${reqT(s)}</small></span>
                     </div>
                 </div>
                 <i class="fa-solid fa-chevron-right set-chev"></i>

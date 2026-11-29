@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <script src="assets/js/back-nav.js"></script>
+    <title>BLM48 Membership | Collection Rewards</title>
+    <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s32">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1p6lV8bD6VVjR-Ys2EnpcQH1AOsnahQSp=s180">
+    <meta name="apple-mobile-web-app-title" content="BLM48">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/glassmorphism.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/common.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Quicksand', 'Google Sans', sans-serif; margin: 0; min-height: 100vh; color: #444; background: #fff; }
+        .top-navigation-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+        .page-wrapper { max-width: 760px; margin: 0 auto; padding: 14px 12px 100px; }
+        #access-denied { display: none; text-align: center; padding: 80px 20px; color: #767676; }
+        #page-content { display: none; }
+        .empty-state, .loading-state { text-align: center; color: #767676; font-size: 13px; padding: 40px 20px; }
+        .intro { font-size: 12.5px; color: #767676; line-height: 1.55; margin: 0 2px 12px; }
+
+        .search-wrap { position: relative; margin-bottom: 10px; }
+        .search-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 13px; pointer-events: none; }
+        .search { width: 100%; padding: 10px 14px 10px 36px; border: 1px solid #eee; border-radius: 12px; font-family: inherit; font-size: 14px; background: #fafafa; }
+        .search:focus { outline: none; border-color: #ffc107; background: #fff; box-shadow: 0 0 0 3px rgba(255, 193, 7, .22); }
+        .chips { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+        .chips::-webkit-scrollbar { display: none; }
+        .chip { flex-shrink: 0; border: 1px solid #eee; background: #fff; border-radius: 20px; padding: 6px 13px; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #666; cursor: pointer; }
+        .chip.active { background: #222; border-color: #222; color: #fff; }
+        .chip .n { font-weight: 600; opacity: .6; margin-left: 4px; }
+
+        .s-row { border: 1px solid #f0f0f0; border-radius: 16px; margin-bottom: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.03); }
+        .s-top { display: flex; align-items: center; gap: 12px; padding: 12px; cursor: pointer; width: 100%; background: none; border: none; font-family: inherit; text-align: left; color: inherit; }
+        .s-cover { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 12px; background: #fafafa center/cover no-repeat; }
+        .s-info { flex: 1; min-width: 0; }
+        .s-name { font-weight: 700; font-size: 14.5px; color: #333; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .s-meta { font-size: 12px; color: #767676; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+        .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; background: #f1f1f1; color: #666; }
+        .pill.fm { background: #ffeaf0; color: #c2416a; }
+        .pill.npt { background: #e8f6ff; color: #1d7fb8; }
+        .pill.rw { background: #fff3c4; color: #7a5a00; }
+        .s-arrow { color: #ccc; font-size: 13px; transition: transform .15s; }
+        .s-row.open .s-arrow { transform: rotate(90deg); }
+        .s-body { display: none; padding: 0 12px 12px; border-top: 1px dashed #eee; }
+        .s-row.open .s-body { display: block; }
+
+        .ms { border: 1px solid #eee; border-radius: 14px; padding: 12px; margin-top: 12px; background: #fcfcfc; }
+        .ms-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .ms-head label { font-size: 12.5px; font-weight: 700; color: #555; }
+        .ms-pct { width: 76px; padding: 8px 10px; border: 1px solid #e3e3e3; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; }
+        .ms-need { font-size: 12px; color: #767676; }
+        .ms-claimed { margin-left: auto; font-size: 11.5px; color: #1a7f45; font-weight: 700; }
+        .reward-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+        .reward-row select, .reward-row input { padding: 8px 10px; border: 1px solid #e3e3e3; border-radius: 10px; font-family: inherit; font-size: 13px; background: #fff; min-width: 0; }
+        .rw-kind { flex: 0 0 104px; }
+        .token-field { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #e3e3e3; border-radius: 10px; background: #fff; }
+        .token-field i { font-size: 16px; }
+        .ms-tokens { width: 96px; border: none; padding: 8px 0; font-family: inherit; font-size: 14px; font-weight: 700; background: none; }
+        .ms-tokens:focus { outline: none; }
+        .token-field:focus-within { border-color: #ffc107; box-shadow: 0 0 0 3px rgba(255, 193, 7, .22); }
+        .btn-add { border: 1px dashed #d8d8d8; background: #fff; border-radius: 10px; padding: 8px 12px; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #555; cursor: pointer; }
+        .ms-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+        .btn-save { border: none; background: #ffc107; color: #222; border-radius: 10px; padding: 9px 16px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .btn-save:disabled { opacity: .6; }
+        .btn-del { border: none; background: none; color: #d6304f; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 8px 6px; }
+        .del-confirm { display: none; align-items: center; gap: 8px; font-size: 12.5px; color: #d6304f; font-weight: 600; }
+        .del-confirm.show { display: inline-flex; }
+        .ms-msg { font-size: 12.5px; font-weight: 600; }
+        .ms-msg.ok { color: #1a7f45; }
+        .ms-msg.err { color: #d6304f; }
+        .add-ms { margin-top: 12px; }
+    </style>
+    <link rel="stylesheet" href="assets/css/admin-theme.css">
+</head>
+<body>
+
+<div class="top-navigation-bar">
+    <button type="button" class="back-circle-btn" onclick="blm48Back('admin')" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="top-bar-title">Collection Rewards</div>
+</div>
+
+<div class="page-wrapper">
+    <div id="access-denied"><i class="fa-solid fa-lock"></i><br>This page is for Admin accounts only</div>
+    <div id="page-content">
+        <p class="intro">Rewards for collecting each set in the Collection Book. A goal is a % of the regular slots (SSR / Lucky Draw slots are a bonus and don't count). The reward is Tokens only. Fans tap Claim in the set page once they reach the goal. Each fan can claim each goal once.</p>
+        <div class="search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="search" class="search" type="search" placeholder="Search set..." oninput="render()"></div>
+        <div class="chips" id="chips"></div>
+        <div id="set-list"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+    </div>
+</div>
+
+<script>
+  let user = null;
+  let sets = [];
+  let filter = 'all';
+  const openKeys = new Set();
+  const FILTERS = [['all', 'All'], ['fanmeet', 'FanMeet'], ['rewards', 'Has rewards'], ['none', 'No rewards']];
+
+  function needOf(s, pct) { return Math.max(1, Math.ceil(pct * s.required / 100)); }
+  function setFilter(k) { filter = k; render(); }
+
+  async function load() {
+    const list = document.getElementById('set-list');
+    const res = await blm48AdminGetCollectionSetRewards(user.username);
+    if (!res || res.status !== 'success') { list.innerHTML = `<div class="empty-state">${escapeHtml((res && res.message) || 'Could not load data')}</div>`; return; }
+    sets = res.sets || [];
+    render();
+  }
+
+  function tokensOf(m) { return (m.rewards || []).filter(r => r.kind === 'token').reduce((a, r) => a + Number(r.amount || 0), 0); }
+
+  // แต่ละเป้าหมาย: % ของช่องปกติ + จำนวน Token ที่ได้ (รางวัลเป็น Token เท่านั้น)
+  function msHtml(s, m) {
+    m = m || { pct: 100 };
+    const tokens = m.id ? tokensOf(m) : '';
+    return `<div class="ms" data-id="${m.id || ''}">
+      <div class="ms-head">
+        <label>Goal</label>
+        <input class="ms-pct" type="number" min="1" max="100" value="${m.pct}" oninput="syncNeed(this, '${escapeAttr(s.key)}')" aria-label="Goal percent"> <b>%</b>
+        <span class="ms-need">= ${needOf(s, m.pct)} / ${s.required} slots</span>
+        ${m.id ? `<span class="ms-claimed">${Number(m.claimedCount || 0).toLocaleString()} claimed</span>` : ''}
+      </div>
+      <div class="ms-head">
+        <label>Reward</label>
+        <span class="token-field"><i class="fas fa-coins"></i><input class="ms-tokens" type="number" min="1" step="1" value="${tokens}" placeholder="0" aria-label="Tokens"></span>
+        <b>Tokens</b>
+      </div>
+      <div class="ms-actions">
+        <button type="button" class="btn-save" onclick="saveMs(this, '${escapeAttr(s.key)}')">Save</button>
+        ${m.id ? `<button type="button" class="btn-del" onclick="this.nextElementSibling.classList.add('show');this.style.display='none'">Delete</button>
+          <span class="del-confirm">Delete this goal? <button type="button" class="btn-save" style="background:#d6304f;color:#fff" onclick="deleteMs(this, ${m.id})">Delete</button>
+            <button type="button" class="btn-del" style="color:#666" onclick="this.parentElement.classList.remove('show');this.parentElement.previousElementSibling.style.display=''">Cancel</button></span>` : ''}
+        <span class="ms-msg"></span>
+      </div>
+    </div>`;
+  }
+  function syncNeed(input, key) {
+    const s = sets.find(x => x.key === key);
+    const pct = Math.min(100, Math.max(1, Number(input.value) || 1));
+    input.closest('.ms-head').querySelector('.ms-need').textContent = `= ${needOf(s, pct)} / ${s.required} slots`;
+  }
+  function showMsg(ms, text, ok) {
+    const el = ms && ms.querySelector('.ms-msg');
+    if (!el) return;
+    el.className = 'ms-msg ' + (ok ? 'ok' : 'err');
+    el.textContent = text;
+  }
+
+  async function saveMs(btn, key) {
+    const ms = btn.closest('.ms');
+    const tokens = Number(ms.querySelector('.ms-tokens').value);
+    if (!(tokens > 0) || !Number.isInteger(tokens)) { showMsg(ms, 'Enter a whole number of Tokens', false); return; }
+    btn.disabled = true;
+    const res = await blm48AdminSaveCollectionSetReward(user.username, {
+      id: ms.dataset.id || null, setKey: key, pct: Number(ms.querySelector('.ms-pct').value), tokens
+    });
+    btn.disabled = false;
+    if (!res || res.status !== 'success') { showMsg(ms, (res && res.message) || 'Save failed', false); return; }
+    openKeys.add(key);
+    await load();
+  }
+
+  async function deleteMs(btn, id) {
+    const ms = btn.closest('.ms');
+    btn.disabled = true;
+    const res = await blm48AdminDeleteCollectionSetReward(user.username, id);
+    if (!res || res.status !== 'success') { btn.disabled = false; showMsg(ms, (res && res.message) || 'Delete failed', false); return; }
+    await load();
+  }
+
+  function toggleSet(key) {
+    if (openKeys.has(key)) openKeys.delete(key); else openKeys.add(key);
+    render();
+  }
+  function addMs(btn, key) {
+    const s = sets.find(x => x.key === key);
+    btn.insertAdjacentHTML('beforebegin', msHtml(s));
+  }
+
+  function rowHtml(s) {
+    const open = openKeys.has(s.key);
+    const ssr = s.total - s.required;
+    return `<div class="s-row${open ? ' open' : ''}">
+      <button type="button" class="s-top" onclick="toggleSet('${escapeAttr(s.key)}')" aria-expanded="${open}">
+        <div class="s-cover" style="${s.cover ? `background-image:url('${escapeAttr(s.cover)}')` : ''}"></div>
+        <div class="s-info">
+          <div class="s-name">${escapeHtml(s.name)}</div>
+          <div class="s-meta">
+            ${s.category === 'FanMeet' ? '<span class="pill fm">FanMeet</span>' : `<span class="pill">${escapeHtml(String(s.category || '').replace(/^(BLM48|NPT48)\s+/, ''))}</span>`}
+            ${s.group === 'NPT48' ? '<span class="pill npt">NPT48</span>' : ''}
+            <span>${s.required} slots${ssr ? ` + ${ssr} SSR` : ''}</span>
+            ${s.rewards.length ? `<span class="pill rw"><i class="fas fa-coins"></i> ${s.rewards.map(r => r.pct + '% = ' + tokensOf(r).toLocaleString()).join(' · ')}</span>` : ''}
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right s-arrow"></i>
+      </button>
+      <div class="s-body">${open ? s.rewards.map(m => msHtml(s, m)).join('') +
+        `<button type="button" class="btn-add add-ms" onclick="addMs(this, '${escapeAttr(s.key)}')"><i class="fa-solid fa-plus"></i> Add goal</button>` : ''}</div>
+    </div>`;
+  }
+
+  function render() {
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    const found = sets.filter(s => !q || String(s.name || '').toLowerCase().includes(q));
+    const test = (s, k) => k === 'all' || (k === 'fanmeet' ? s.category === 'FanMeet' : k === 'rewards' ? s.rewards.length > 0 : s.rewards.length === 0);
+    document.getElementById('chips').innerHTML = FILTERS.map(([k, label]) =>
+      `<button type="button" class="chip ${k === filter ? 'active' : ''}" onclick="setFilter('${k}')">${label}<span class="n">${found.filter(s => test(s, k)).length}</span></button>`).join('');
+    const rows = found.filter(s => test(s, filter));
+    document.getElementById('set-list').innerHTML = rows.length ? rows.map(rowHtml).join('') : '<div class="empty-state">No sets found</div>';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    user = getUserSession();
+    if (!user) { window.location.href = 'login'; return; }
+    if (!(user.is_admin === true || (user.role && ['admin','ceo'].includes(user.role.toLowerCase())))) {
+      document.getElementById('access-denied').style.display = 'block';
+      return;
+    }
+    document.getElementById('page-content').style.display = 'block';
+    load();
+  });
+</script>
+</body>
+</html>

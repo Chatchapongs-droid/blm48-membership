@@ -165,6 +165,19 @@ function blm48GetInventory(username) {
 function blm48GetCollectionAlbum(username) {
   return blm48Rpc('get_collection_album', { p_username: username });
 }
+// รางวัลสะสมครบตามเป้า (%) ของแต่ละชุดใน Collection Book
+function blm48ClaimCollectionSetReward(username, rewardId) {
+  return blm48Rpc('claim_collection_set_reward', { p_username: username, p_reward_id: rewardId });
+}
+function blm48AdminGetCollectionSetRewards(adminUsername) {
+  return blm48Rpc('admin_get_collection_set_rewards', { p_admin_username: adminUsername });
+}
+function blm48AdminSaveCollectionSetReward(adminUsername, reward) {
+  return blm48Rpc('admin_save_collection_set_reward', { p_admin_username: adminUsername, p_reward: reward });
+}
+function blm48AdminDeleteCollectionSetReward(adminUsername, id) {
+  return blm48Rpc('admin_delete_collection_set_reward', { p_admin_username: adminUsername, p_id: id });
+}
 function blm48DeleteInventoryItems(username, category, subCollection, itemName, qty) {
   return blm48Rpc('delete_inventory_items', {
     p_username: username,
