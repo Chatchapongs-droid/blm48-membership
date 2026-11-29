@@ -64,11 +64,13 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // every seat of every zone; taken seats carry the holder's name (friend's name for gifted seats)
+  // seats held by excluded admin accounts (luckyExcludedSeats) stay out of the draw and show as empty
   function buildSeats(e) {
     const owner = {};
+    const excluded = new Set(e.luckyExcludedSeats || []);
     (e.bookings || []).filter(b => b.status === 'paid').forEach(b => {
       (b.seats || []).forEach((s, i) => {
-        if (!s) return;
+        if (!s || excluded.has(s)) return;
         const gift = (b.gifts || []).find(g => Number(g.idx) === i + 1);
         owner[s] = { name: (gift && gift.name) || b.name || b.username || '' };
       });
@@ -145,7 +147,7 @@
       hit = chip[seat.label] || null;
       if (hit) hit.classList.add('is-hit');
       seatEl.textContent = seat.label;
-      nameEl.textContent = seat.owner ? seat.owner.name : '';
+      nameEl.textContent = '';                      // holder names stay hidden while hopping; only the winner is named
     }
 
     async function spin(w) {

@@ -568,14 +568,15 @@
       }));
     }
     const owners = {};
+    const excluded = new Set((currentEvent && currentEvent.luckyExcludedSeats) || []);
     bookings.forEach(b => (b.seats || []).forEach((s, i) => {
-      if (!s) return;
+      if (!s || excluded.has(s)) return;
       const g = (b.gifts || []).find(x => Number(x.idx) === i + 1);
       owners[s] = (g && g.name) || b.name || b.username || '';
     }));
     const seats = Object.keys(owners);
     const count = Math.max(1, Math.min(Number(ev.luckyWinnerCount) || 1, seats.length));
-    const testEvent = { title: ev.title || 'ทดลองสุ่ม', zones, bookings, luckyPrize: ev.luckyPrize, luckyWinnerCount: count, luckyWinners: [] };
+    const testEvent = { title: ev.title || 'ทดลองสุ่ม', zones, bookings, luckyExcludedSeats: [...excluded], luckyPrize: ev.luckyPrize, luckyWinnerCount: count, luckyWinners: [] };
     blm48OpenLuckyStage(testEvent, {
       test: true,
       draw: async () => {
