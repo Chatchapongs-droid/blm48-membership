@@ -137,15 +137,21 @@ const CAMPAIGN_BANNER_THEMES = {
   // ตุลาคม 2026: BLM48 รุ่น 5 = Ocean, รุ่นอื่น = Sakura
   '2026-10': c => String(c.generation || '').trim() === '5' ? 'ocean' : 'sakura',
   // พฤศจิกายน 2026: ทุกรุ่นใช้ Magic Hour (ตรงกับธีมแอปที่เปลี่ยนเป็น Magic Hour ตั้งแต่ 1 พ.ย.)
-  '2026-11': 'magichour'
+  '2026-11': 'magichour',
+  // ธันวาคม 2026: ทุกรุ่นใช้ Christmas Tree (แบบ Champ / Birthday Campaign — Christmas Tree)
+  // รูปเมมเบอร์ = การ์ด "BLM48 Photocard “Merry Christmas”" ระดับ Normal เท่านั้น (ไม่ใช้รูปจากเว็บ Official)
+  '2026-12': 'xmastree'
 };
+// ธีมที่ใช้รูปการ์ดสินค้าแทนรูปจากเว็บ Official: ธีม -> collection_id ของการ์ด (ดึงรูประดับ Normal ผ่าน get_campaign_card_photos)
+const CAMPAIGN_BANNER_CARD_COLLECTION = { xmastree: 'gacha_261116_e0262' };
 // ชื่อที่ต้องตัดบรรทัดตามแบบที่ออกแบบไว้ (ธีม Magic Hour, ชื่ออื่นแสดงบรรทัดเดียว ย่อขนาดตามความยาว)
 const CAMPAIGN_BANNER_NAME_LINES = { bumblebee: ['Bum', 'BleBee'] };
 const CAMPAIGN_BANNER_MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 const CAMPAIGN_BANNER_FONTS = {
   magichour: 'family=Cinzel:wght@500;600;700&family=Cinzel+Decorative:wght@700',
   sakura: 'family=Playfair+Display:wght@500;600',
-  ocean: 'family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800'
+  ocean: 'family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800',
+  xmastree: 'family=Sacramento&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@600;700'
 };
 
 function campaignBannerTheme(c) {
@@ -237,6 +243,22 @@ function campaignBannerNameSize(name, max, boxW, charW) {
   .cb-root .cb-oc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
   .cb-oc-right { position: absolute; left: calc(var(--u) * 975); top: calc(var(--u) * 200); height: calc(var(--u) * 210); width: calc(var(--u) * 330); display: flex; align-items: center; justify-content: center; text-align: center; }
   .cb-oc-name { line-height: 1.05; white-space: nowrap; transform: rotate(3deg); }
+
+  /* ===== Christmas Tree (ธ.ค. 2026) ===== */
+  .cb-xmastree { background: radial-gradient(ellipse at 45% 45%, #245B36 0%, #1C4A2C 60%, #153A22 100%); font-family: 'Cormorant Garamond', serif; color: #F6EEDC; }
+  .cb-xt-border { position: absolute; inset: calc(var(--u) * 12); border: max(1px, calc(var(--u) * 1.5)) solid rgba(232,215,176,0.5); }
+  .cb-xt-left { position: absolute; left: calc(var(--u) * 85); width: calc(var(--u) * 400); display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .cb-xt-script { font-family: 'Sacramento', cursive; line-height: 1.05; color: #FFFFFF; }
+  .cb-xt-tag { margin-top: calc(var(--u) * 6); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: calc(var(--u) * 15); letter-spacing: 0.3em; color: #FFFFFF; white-space: nowrap; }
+  .cb-xt-photo { position: absolute; left: calc(var(--u) * 575); top: calc(var(--u) * 81); width: calc(var(--u) * 500); height: calc(var(--u) * 500); box-sizing: border-box; border: calc(var(--u) * 5) solid #F3EBDD; overflow: hidden; box-shadow: 0 calc(var(--u) * 12) calc(var(--u) * 26) rgba(6,20,12,0.5); background: #1C4A2C; }
+  /* การ์ดเป็นรูปแนวตั้ง 3:4 มุมมนโปร่งใส -> ขยายนิดให้มุมมนพ้นกรอบ แล้วเลื่อนให้เห็นหน้า */
+  .cb-root .cb-xt-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; transform: scale(1.06); }
+  .cb-xt-right { position: absolute; left: calc(var(--u) * 1095); top: 0; bottom: 0; width: calc(var(--u) * 205); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 16); text-align: center; }
+  .cb-xt-name { font-weight: 700; line-height: 0.98; white-space: nowrap; }
+  .cb-xt-rule { width: calc(var(--u) * 120); height: max(1px, calc(var(--u) * 1.5)); background: rgba(232,215,176,0.7); }
+  .cb-xt-date { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); }
+  .cb-xt-date b { font-weight: 700; font-size: calc(var(--u) * 44); line-height: 1; }
+  .cb-xt-date span { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: calc(var(--u) * 12); letter-spacing: 0.3em; color: #E8D7B0; }
   `;
   const style = document.createElement('style');
   style.id = 'cb-banner-styles';
@@ -248,9 +270,97 @@ function renderCampaignBanner(c) {
   const theme = campaignBannerTheme(c);
   loadCampaignBannerFont(theme);
   setTimeout(hydrateCampaignBannerPhotos, 0);
+  setTimeout(hydrateCampaignCardPhotos, 0);
   if (theme === 'sakura') return renderCampaignBannerSakura(c);
   if (theme === 'ocean') return renderCampaignBannerOcean(c);
+  if (theme === 'xmastree') return renderCampaignBannerXmasTree(c);
   return renderCampaignBannerMagicHour(c);
+}
+
+// 🎄 Christmas Tree: พื้นเขียว ต้นคริสต์มาสใหญ่ซ้ายที่มีชื่อ Campaign อยู่ข้างใน กรอบรูปสี่เหลี่ยมกลาง ชื่อ+วันที่ขวา
+// (แบบ Champ / Birthday Campaign — Christmas Tree ขนาด 1320x662)
+// รูปในกรอบ = การ์ด Photocard “Merry Christmas” ระดับ Normal ของเมมเบอร์ (hydrateCampaignCardPhotos)
+// ระหว่างรอ/การ์ดยังไม่มีรูป = รูปโปรไฟล์ในแอป; ไม่บันทึก/ล็อกรูปกับ Campaign เพราะรูปการ์ดคงที่อยู่แล้ว
+function renderCampaignBannerXmasTree(c) {
+  const name = String(c.memberName || '').trim();
+  const isBday = !!c.isBirthMonth;
+  const ym = String(c.yearMonth || '');
+  const year = ym.slice(0, 4);
+  const mm = ym.slice(5, 7);
+  const month = CAMPAIGN_BANNER_MONTHS[parseInt(mm, 10) - 1] || '';
+  const b = String(c.birthday || '').match(/^\d{4}-(\d{2})-(\d{2})/);
+  const dateBig = isBday && b ? `${b[2]}/${b[1]}` : `${mm}/${year}`;
+  const dateSmall = isBday ? 'BIRTHDAY' : month;
+  const lines = CAMPAIGN_BANNER_NAME_LINES[name.toLowerCase()] || [name];
+  const longest = Math.max(...lines.map(l => l.length), 1);
+  const nameSize = Math.min(52, Math.floor(196 / (longest * 0.55)));
+  const collection = CAMPAIGN_BANNER_CARD_COLLECTION.xmastree;
+  const snow = (x, y, s, col) => `<use href="#cbxt-snow" transform="translate(${x} ${y}) scale(${s})" stroke="${col}" fill="${col}"/>`;
+  const star = (x, y, s) => `<use href="#cbxt-star" transform="translate(${x} ${y}) scale(${s})" fill="#E8D7B0" stroke="#E8D7B0"/>`;
+  const tree = 'M285 70 Q 250 140 190 195 L 228 195 Q 180 260 120 318 L 168 318 Q 115 385 60 448 L 112 448 Q 75 515 25 588 L 545 588 Q 495 515 458 448 L 510 448 Q 455 385 402 318 L 450 318 Q 390 260 342 195 L 380 195 Q 320 140 285 70 Z';
+  return `
+    <div class="cb-root cb-xmastree" aria-label="${escapeAttr((isBday ? 'Birthday Campaign ' : 'Champ Campaign ') + name)}">
+      <div class="cb-xt-border"></div>
+      <svg class="cb-abs" viewBox="0 0 1320 662" aria-hidden="true">
+        <defs>
+          <g id="cbxt-snow" stroke-linecap="round"><path d="M0 -13 L0 13 M-11.3 -6.5 L11.3 6.5 M-11.3 6.5 L11.3 -6.5" stroke-width="3.4" fill="none"/><circle cx="0" cy="-16.5" r="2.6"/><circle cx="0" cy="16.5" r="2.6"/><circle cx="-14.3" cy="-8.3" r="2.6"/><circle cx="14.3" cy="8.3" r="2.6"/><circle cx="-14.3" cy="8.3" r="2.6"/><circle cx="14.3" cy="-8.3" r="2.6"/></g>
+          <path id="cbxt-star" d="M0 -16 L4.7 -6.5 L15.2 -4.9 L7.6 2.4 L9.4 12.9 L0 8 L-9.4 12.9 L-7.6 2.4 L-15.2 -4.9 L-4.7 -6.5 Z" stroke-linejoin="round" stroke-width="5"/>
+          <g id="cbxt-stock"><path d="M-14 0 L14 0 L14 34 C14 46 6 54 -6 54 L-24 54 C-33 54 -36 43 -28 39 L-14 31 Z" fill="#F4B9CD"/><rect x="-17" y="-11" width="34" height="14" rx="5" fill="#FFFFFF"/><path d="M-10 20 L10 20 M-10 28 L10 28" stroke="#E58FB0" stroke-width="2.5"/></g>
+          <g id="cbxt-ginger"><circle cx="0" cy="-20" r="12" fill="#D8B184"/><path d="M-6 -10 L-22 -6 C-28 -4 -26 6 -20 5 L-9 3 L-14 22 C-16 28 -7 31 -4 25 L0 15 L4 25 C7 31 16 28 14 22 L9 3 L20 5 C26 6 28 -4 22 -6 L6 -10 Z" fill="#D8B184"/><path d="M-23 -3 Q-20 -1 -23 2 M23 -3 Q20 -1 23 2 M-11 24 Q-8 22 -6 25 M11 24 Q8 22 6 25" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="-4" cy="-22" r="1.8" fill="#6B4528"/><circle cx="4" cy="-22" r="1.8" fill="#6B4528"/><path d="M-4 -16 Q0 -13 4 -16" stroke="#6B4528" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="0" cy="-2" r="2.2" fill="#FFFFFF"/><circle cx="0" cy="6" r="2.2" fill="#FFFFFF"/></g>
+          <g id="cbxt-horse"><path d="M-34 24 Q0 40 34 24" stroke="#8FB0E0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-16 6 L-20 26 M-6 8 L-8 30 M8 8 L8 30 M18 6 L22 26" stroke="#8FB0E0" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="23" ry="11" fill="#8FB0E0"/><path d="M14 -6 L24 -28 C28 -35 40 -33 40 -26 L31 -4 Z" fill="#8FB0E0"/><path d="M22 -26 C16 -22 14 -14 12 -8" stroke="#5E80BE" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-22 -2 C-30 -4 -34 2 -32 10" stroke="#5E80BE" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="-8" y="-12" width="14" height="8" rx="3" fill="#F4B9CD"/><circle cx="33" cy="-25" r="1.8" fill="#2B3F66"/></g>
+          <g id="cbxt-cane"><path d="M0 40 L0 -8 C0 -28 24 -28 24 -8" stroke="#FFFFFF" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 40 L0 -8 C0 -28 24 -28 24 -8" stroke="#7FA6E0" stroke-width="9" fill="none" stroke-dasharray="6 9"/></g>
+        </defs>
+        <path d="${tree}" fill="#2E7D45" style="filter: drop-shadow(0 8px 14px rgba(8,24,14,0.55))"/>
+        <path d="${tree}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-dasharray="3 5" transform="translate(285 330) scale(0.965) translate(-285 -330)"/>
+        <path d="M285 18 L292 48 L322 56 L292 64 L285 94 L278 64 L248 56 L278 48 Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M262 34 L272 44 M308 34 L298 44 M262 78 L272 68 M308 78 L298 68" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <use href="#cbxt-stock" transform="translate(305 150) scale(0.75) rotate(8)"/>
+        <use href="#cbxt-horse" transform="translate(132 505) scale(0.95)"/>
+        <use href="#cbxt-cane" transform="translate(458 505) scale(0.85) rotate(12)"/>
+        <use href="#cbxt-ginger" transform="translate(522 385) scale(1.05)"/>
+        ${snow(400, 150, 1, '#8FB8E8')}${snow(78, 395, 0.9, '#F2A7C3')}${snow(210, 560, 0.8, '#FFFFFF')}${snow(360, 540, 0.7, '#F2A7C3')}${snow(60, 610, 0.75, '#8FB8E8')}${snow(168, 200, 0.7, '#FFFFFF')}
+        ${star(48, 190, 1.1)}${star(548, 610, 1.2)}${star(470, 110, 0.8)}
+        <g fill="#E8D7B0"><circle cx="210" cy="250" r="3"/><circle cx="420" cy="280" r="3.5"/><circle cx="250" cy="500" r="3"/><circle cx="140" cy="440" r="2.5"/><circle cx="430" cy="440" r="3"/><circle cx="110" cy="80" r="3"/><circle cx="540" cy="250" r="3"/></g>
+      </svg>
+      <div class="cb-xt-photo"><img class="cb-photo" data-cb-card="${escapeAttr(name.toLowerCase())}" data-cb-collection="${escapeAttr(collection)}" src="${escapeAttr(c.profileImage || 'assets/images/default-profile.png')}" alt="" draggable="false"></div>
+      <svg class="cb-abs" viewBox="0 0 1320 662" aria-hidden="true">
+        ${snow(580, 86, 1.6, '#F2A7C3')}${snow(1072, 96, 1.2, '#8FB8E8')}${star(1068, 572, 1.3)}${snow(1200, 470, 0.9, '#FFFFFF')}${star(1250, 110, 0.9)}${snow(1130, 70, 0.7, '#F2A7C3')}
+      </svg>
+      <div class="cb-xt-left" style="top: calc(var(--u) * ${isBday ? 222 : 205});">
+        <div class="cb-xt-script" style="font-size: calc(var(--u) * ${isBday ? 72 : 84});">${isBday ? 'Birthday' : 'Champ'}</div>
+        <div class="cb-xt-script" style="font-size: calc(var(--u) * 84);">Campaign</div>
+        <div class="cb-xt-script" style="font-size: calc(var(--u) * ${isBday ? 72 : 78});">${escapeHtml(year)}</div>
+        <div class="cb-xt-tag">${isBday ? 'HAPPY BIRTHDAY' : `BLM48 · ${escapeHtml(month)}`}</div>
+      </div>
+      <div class="cb-xt-right">
+        <div class="cb-xt-name" style="font-size: calc(var(--u) * ${nameSize});">${lines.map(escapeHtml).join('<br>')}</div>
+        <div class="cb-xt-rule"></div>
+        <div class="cb-xt-date"><b>${escapeHtml(dateBig)}</b><span>${escapeHtml(dateSmall)}</span></div>
+      </div>
+      <img class="cb-abs${isBday ? '' : ' cb-no-cake'}" src="${CAMPAIGN_BANNER_LOGOS}" alt="" draggable="false">
+    </div>`;
+}
+
+// ใส่รูปการ์ดสินค้า (ระดับ Normal) ให้ Banner ธีมที่ใช้การ์ด — ดึงครั้งเดียวต่อ collection ต่อการเปิดหน้า
+const campaignCardPhotoCache = {};
+function hydrateCampaignCardPhotos() {
+  const imgs = document.querySelectorAll('img[data-cb-card]:not([data-cb-done])');
+  if (!imgs.length || typeof blm48Rpc !== 'function') return;
+  imgs.forEach(img => {
+    img.setAttribute('data-cb-done', '1');
+    const col = img.getAttribute('data-cb-collection');
+    if (!campaignCardPhotoCache[col]) {
+      campaignCardPhotoCache[col] = blm48Rpc('get_campaign_card_photos', { p_collection_id: col })
+        .then(r => (r && !r.networkError && typeof r === 'object') ? r : (delete campaignCardPhotoCache[col], {}));
+    }
+    campaignCardPhotoCache[col].then(map => {
+      const url = map[img.getAttribute('data-cb-card')];
+      if (!url || img.src === url) return;
+      const probe = new Image();
+      probe.onload = () => { img.src = url; };
+      probe.src = url;
+    });
+  });
 }
 
 // รูปเมมเบอร์บน Banner: เริ่มจากรูปโปรไฟล์ในแอป แล้ว hydrateCampaignBannerPhotos เปลี่ยนเป็นรูปจากเว็บ Official

@@ -41,7 +41,7 @@
       // 1 ม.ค. 2027 จะกลับไปเป็น Magic Hour เอง (ถ้ายังไม่ได้ตั้งวันจบให้ Magic Hour)
       id: 'christmas', name: 'Christmas',
       window: y => [dayNum(2026, 12, 1), dayNum(2026, 12, 31)],
-      barColor: '#7a1019',
+      barColor: '#145236',
       tabBarEverywhere: true, // แถบเมนูล่างคลื่นแดง-ครีม ทุกหน้าที่มีแถบเมนูล่าง
       sparkles: true,         // ประกายเกล็ดหิมะวิบวับอยู่กับที่
       decorSvgs: {
