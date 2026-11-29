@@ -309,7 +309,13 @@ html.theme-tabbar-christmas .bottom-tab-bar::before {
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  filter: drop-shadow(0 -3px 8px rgba(10, 50, 32, 0.2));
+  /* ตัดขอบบนของทั้งกล่อง (ผ้าเขียว + หิมะ) ให้ตามเส้นโค้งบนสุดของเนินหิมะ -> ไม่เห็นขอบตรงของกล่องเขียวโผล่เหนือหิมะ */
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 6C40 0 80 2 120 8S210 18 260 10 360 0 400 6V30H0Z'/%3E%3C/svg%3E") left top / 100% 30px no-repeat,
+    linear-gradient(#000, #000) left 0 top 29px / 100% 100% no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 6C40 0 80 2 120 8S210 18 260 10 360 0 400 6V30H0Z'/%3E%3C/svg%3E") left top / 100% 30px no-repeat,
+    linear-gradient(#000, #000) left 0 top 29px / 100% 100% no-repeat;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 12C50 2 90 4 140 12S240 22 290 12 370 4 400 10V20C350 26 300 18 250 22S150 28 100 22 30 16 0 22Z' fill='%23dfe7ee'/%3E%3Cpath d='M0 6C40 0 80 2 120 8S210 18 260 10 360 0 400 6V18C360 12 320 16 270 20S170 18 120 16 40 14 0 18Z' fill='%23ffffff'/%3E%3C/svg%3E") left top / 100% 30px no-repeat,
     url("../images/theme-christmas-green.webp") center 55% / 100% auto no-repeat,
@@ -511,4 +517,15 @@ html.theme-sustainable body.force-white-bg {
     animation: none;
     display: none;
   }
+}
+
+/* 🎄 Christmas: ไอคอนหลังการ์ด Member Ranking = ชิ้นสติกเกอร์ (festival.decorImages ใน festivals.js) วางกระจายตามจุดเดิม */
+.bg-decorations .decor-item.fx-decor-img {
+  line-height: 0;
+  filter: none !important;
+}
+.bg-decorations .decor-item.fx-decor-img img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
