@@ -518,3 +518,13 @@ html.theme-sustainable body.force-white-bg {
     display: none;
   }
 }
+
+/* 🎄 Christmas: พื้นหลังหลังการ์ด Member Ranking (index.html #bg-decorations) = รูปสติกเกอร์คริสต์มาส
+   (ถุงเท้า ม้าโยก ขนมปังขิง ลูกกวาด เกล็ดหิมะ ดาว — ตัดข้อความด้านล่างของรูปต้นฉบับออกแล้ว)
+   ซ่อนไอคอนกระจายตัวเดิม แล้ววางรูปเรียงซ้ำแนวนอนเต็มความสูงกล่อง; แท่งการ์ดโปร่ง 25% เลยเห็นสติกเกอร์จางๆ ด้านหลัง */
+html.theme-christmas .bg-decorations .decor-item {
+  display: none !important;
+}
+html.theme-christmas .bg-decorations {
+  background: url("../images/theme-christmas-ranking-stickers.png") left center / auto 100% repeat-x;
+}
