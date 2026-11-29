@@ -298,7 +298,7 @@ html.theme-tabbar-magichour #tab-profile-img {
   box-shadow: 0 2px 10px rgba(193, 18, 31, 0.45);
 }
 /* 🎄 Christmas: แถบเมนูล่างเป็น "ชายเสื้อไหมพรม" — ขอบบนเป็นลูกไม้ครีมหยักมน มีรอยถักตัว V สีแดง
-   ด้านล่างเป็นรูปลายไหมพรมหลัก (theme-christmas-home.webp รูปเดียวกับส่วนหัวหน้า Home) ทับสีแดงจางๆ ให้ไอคอนเด่น
+   ด้านล่างเป็นรูปลายไหมพรมหลัก (theme-christmas-cable.webp รูปเดียวกับส่วนหัวหน้า Home) ทับสีแดงจางๆ ให้ไอคอนเด่น
    แถบเตี้ยกว่าธีมอื่น (เริ่มที่ 34px) จะได้บังเนื้อหาด้านล่างของหน้าน้อยลง
    ใช้กับทุกหน้าที่มีแถบเมนูล่าง: หน้า Home ผ่าน .theme-christmas, หน้าอื่นผ่าน .theme-tabbar-christmas */
 html.theme-christmas .bottom-tab-bar::before,
@@ -312,9 +312,9 @@ html.theme-tabbar-christmas .bottom-tab-bar::before {
   filter: drop-shadow(0 -3px 8px rgba(90, 26, 22, 0.18));
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='22' viewBox='0 0 20 22'%3E%3Ccircle cx='10' cy='9' r='9' fill='%23f6ead8'/%3E%3Crect y='9' width='20' height='9' fill='%23f6ead8'/%3E%3Cpath d='M6.5 11.5l3.5 3 3.5-3' stroke='%23c11f26' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect y='18' width='20' height='2.5' fill='%237a0d14' opacity='.45'/%3E%3C/svg%3E") left top / 20px 22px repeat-x,
-    linear-gradient(rgba(110, 8, 14, 0.22), rgba(110, 8, 14, 0.22)) left 0 top 18px / 100% 100% no-repeat,
-    url("../images/theme-christmas-home.webp") center top 18px / 100% auto no-repeat,
-    linear-gradient(#b3171f, #b3171f) left 0 top 18px / 100% 100% no-repeat !important;
+    linear-gradient(rgba(60, 4, 8, 0.12), rgba(60, 4, 8, 0.12)) left 0 top 18px / 100% 100% no-repeat,
+    url("../images/theme-christmas-cable.webp") center top 18px / 100% auto no-repeat,
+    linear-gradient(#7a1019, #7a1019) left 0 top 18px / 100% 100% no-repeat !important;
 }
 html.theme-christmas .tab-item,
 html.theme-tabbar-christmas .tab-item {
